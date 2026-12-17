@@ -1,0 +1,97 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual env
+.venv/
+venv/
+
+# Environment files
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test / cache
+.pytest_cache/
+.pytest-local-cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+temp_test_clone/
+
+# Logs
+*.log
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# Docker
+*.pid
+
+# Data and Secrets
+data/
+*.sqlite3
+*.pem
+*.key
+secrets/
+credentials/
+
+# Debugging and Testing Utilities
+scripts/
+docs/sample_webhook_payload.json
+.venv-review/
+
+deployment/wheels/*.whl
+
+evaluation/artifacts/
+
+# Virtual environments
+.venv/
+.venv-review/
+venv/
+env/
+
+# Python and testing caches
+.pytest_cache/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+*.pyc
+
+# Downloaded dependency wheels
+*.whl
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local snapshots and backups
+snapshots/
+backups/
+backup/
+
+# Logs
+*.log

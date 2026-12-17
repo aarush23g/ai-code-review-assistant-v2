@@ -1,0 +1,5 @@
+# Releasing a dataset
+
+The 1.0.0 manifest fixes IDs Q01–Q20. Reserve Q01–Q04 for development. With Python 3.11 shuffle six development, five validation and five held_out assignments for the remaining ordered groups using random.Random(42). The committed manifest is authoritative. The CLI seed changes selection order only. SHA-256 covers compact sorted JSON of [input, annotation] per case. corpus.FROZEN binds the sorted case manifest. The loader checks IDs, source fields, label anchors, split grouping and checksums before running. Normalized source equality is forbidden. A cross-group SequenceMatcher ratio of at least 0.90 blocks release. Similar semantics can evade text checks.
+
+For changes create a new version directory, preserve old inputs and reports, group related cases before splitting and assign each group to one partition. Recompute hashes, review near matches and provenance, update loader and tests, and record the change without consulting model scores. Rotate the held-out set for future tuning because these fixtures and labels are visible. Only the synthetic v1 corpus is approved for these experiments. Never import annotations through retrieval.

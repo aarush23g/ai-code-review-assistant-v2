@@ -1,0 +1,575 @@
+{
+  "plan": {
+    "run_id": "v1-baseline",
+    "mode": "baseline",
+    "dataset": "quality",
+    "version": "1.0.0",
+    "checksum": "57f233de752b7e385939f8805359bae27bfe7ea829d1a348fdab5df0a6d43f65",
+    "split": "all",
+    "case_ids": [
+      "Q20",
+      "Q06",
+      "Q15",
+      "Q05",
+      "Q10",
+      "Q14",
+      "Q16",
+      "Q19",
+      "Q07",
+      "Q13",
+      "Q18",
+      "Q11",
+      "Q02",
+      "Q12",
+      "Q03",
+      "Q17",
+      "Q08",
+      "Q09",
+      "Q01",
+      "Q04"
+    ],
+    "case_count": 20,
+    "seed": 42,
+    "prompt_version": "quality-2.0",
+    "timeout": 45,
+    "max_cost_usd": 0,
+    "configurations": [
+      {
+        "id": "A",
+        "provider": "ruff",
+        "model": "0.6.9",
+        "retrieval": false,
+        "validation": false,
+        "dedup": false,
+        "queue": false,
+        "cache": "off",
+        "endpoint_digest": null,
+        "context": 32768,
+        "price": null
+      }
+    ],
+    "configuration_count": 1,
+    "request_ceiling": 0,
+    "transmission": "Frozen synthetic diffs, selected support and review prompts only",
+    "token_ceiling": 0,
+    "cost_ceiling_usd": 0,
+    "revision": "3798ea85aa5f875c2e29349e91aad275412f241add55af16c014c1d60611fa51",
+    "environment": {
+      "python": "3.11.18",
+      "os": "Windows",
+      "ruff": "0.6.9",
+      "openai": "1.51.0"
+    },
+    "generation": {
+      "output_limit": 1500,
+      "summary_temperature": 0.2,
+      "inline_temperature": 0.1,
+      "fallback": false,
+      "top_k": 4
+    },
+    "timestamp": "2026-12-16T16:32:35.817321+00:00",
+    "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c"
+  },
+  "rows": [
+    {
+      "case_id": "Q20",
+      "configuration": "A",
+      "language": "JavaScript",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q06",
+      "configuration": "A",
+      "language": "Python",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "total_ms": 349.4994000066072,
+      "eligible_rules": [
+        "F401",
+        "F601",
+        "F841"
+      ],
+      "matches": [],
+      "missed": [],
+      "categories": []
+    },
+    {
+      "case_id": "Q15",
+      "configuration": "A",
+      "language": "Python",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "total_ms": 730.003000004217,
+      "eligible_rules": [
+        "F401",
+        "F601",
+        "F841"
+      ],
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "testing"
+      ]
+    },
+    {
+      "case_id": "Q05",
+      "configuration": "A",
+      "language": "Python",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [
+        {
+          "filename": "bill.py",
+          "line": 2,
+          "category": "maintainability",
+          "title": "F841",
+          "explanation": "Local variable `subtotal` is assigned to but never used",
+          "evidence": "    subtotal = price * units"
+        }
+      ],
+      "total_ms": 381.31570001132786,
+      "eligible_rules": [
+        "F401",
+        "F601",
+        "F841"
+      ],
+      "matches": [
+        {
+          "reference": 0,
+          "duplicate": false,
+          "correct_file": true,
+          "valid_line": true,
+          "accurate_location": true,
+          "valid_evidence": true
+        }
+      ],
+      "missed": [
+        1
+      ],
+      "categories": [
+        "maintainability",
+        "correctness"
+      ]
+    },
+    {
+      "case_id": "Q10",
+      "configuration": "A",
+      "language": "Python",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [
+        {
+          "filename": "catalog.py",
+          "line": 1,
+          "category": "maintainability",
+          "title": "F401",
+          "explanation": "`json` imported but unused",
+          "evidence": "import json"
+        }
+      ],
+      "total_ms": 325.6548000208568,
+      "eligible_rules": [
+        "F401",
+        "F601",
+        "F841"
+      ],
+      "matches": [
+        {
+          "reference": 0,
+          "duplicate": false,
+          "correct_file": true,
+          "valid_line": true,
+          "accurate_location": true,
+          "valid_evidence": true
+        }
+      ],
+      "missed": [],
+      "categories": [
+        "maintainability"
+      ]
+    },
+    {
+      "case_id": "Q14",
+      "configuration": "A",
+      "language": "Java",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q16",
+      "configuration": "A",
+      "language": "Java",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q19",
+      "configuration": "A",
+      "language": "TypeScript",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q07",
+      "configuration": "A",
+      "language": "Python",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [
+        {
+          "filename": "menu.py",
+          "line": 4,
+          "category": "maintainability",
+          "title": "F601",
+          "explanation": "Dictionary key literal `\"tea\"` repeated",
+          "evidence": "    \"tea\": 4,"
+        }
+      ],
+      "total_ms": 375.1081000082195,
+      "eligible_rules": [
+        "F401",
+        "F601",
+        "F841"
+      ],
+      "matches": [
+        {
+          "reference": 0,
+          "duplicate": false,
+          "correct_file": true,
+          "valid_line": true,
+          "accurate_location": true,
+          "valid_evidence": true
+        }
+      ],
+      "missed": [],
+      "categories": [
+        "maintainability"
+      ]
+    },
+    {
+      "case_id": "Q13",
+      "configuration": "A",
+      "language": "JavaScript",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q18",
+      "configuration": "A",
+      "language": "Python",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "total_ms": 366.2968999997247,
+      "eligible_rules": [
+        "F401",
+        "F601",
+        "F841"
+      ],
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "performance"
+      ]
+    },
+    {
+      "case_id": "Q11",
+      "configuration": "A",
+      "language": "Java",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q02",
+      "configuration": "A",
+      "language": "JavaScript",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q12",
+      "configuration": "A",
+      "language": "TypeScript",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q03",
+      "configuration": "A",
+      "language": "TypeScript",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q17",
+      "configuration": "A",
+      "language": "Python",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "total_ms": 382.0848999894224,
+      "eligible_rules": [
+        "F401",
+        "F601",
+        "F841"
+      ],
+      "matches": [],
+      "missed": [],
+      "categories": []
+    },
+    {
+      "case_id": "Q08",
+      "configuration": "A",
+      "language": "TypeScript",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q09",
+      "configuration": "A",
+      "language": "JavaScript",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    },
+    {
+      "case_id": "Q01",
+      "configuration": "A",
+      "language": "Python",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "total_ms": 450.62859999598004,
+      "eligible_rules": [
+        "F401",
+        "F601",
+        "F841"
+      ],
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "correctness"
+      ]
+    },
+    {
+      "case_id": "Q04",
+      "configuration": "A",
+      "language": "Java",
+      "fingerprint": "c159127cc9f5412328e2f6cc87fcc03e2ad31d68243cf20ab7de4f4c89996f8c",
+      "attempt": 1,
+      "status": "skipped",
+      "error": "unsupported_language"
+    }
+  ],
+  "metrics": {
+    "A": {
+      "total": 20,
+      "successful": 8,
+      "failed": 0,
+      "skipped": 12,
+      "scored": 8,
+      "coverage": 0.4,
+      "success_rate": 0.4,
+      "failure_rate": 0.0,
+      "timeout_rate": 0.0,
+      "invalid_output_rate": 0.0,
+      "errors": {},
+      "cases": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "tn": 2,
+        "fpr": 0.0,
+        "fpr_95": [
+          0,
+          0.6576280471103807
+        ],
+        "recall_95": [
+          0.1876128068994087,
+          0.8123871931005913
+        ]
+      },
+      "micro": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.42857142857142855,
+        "f1": 0.6
+      },
+      "macro": {
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.25
+      },
+      "category": {
+        "correctness": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "maintainability": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "performance": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "testing": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "language": {
+        "Python": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.42857142857142855,
+          "f1": 0.6
+        }
+      },
+      "review": {
+        "duplicate": 0.0,
+        "correct_file": 1.0,
+        "valid_line": 1.0,
+        "valid_evidence": 1.0,
+        "accurate_location": 1.0,
+        "unsupported": 0.0,
+        "relevance": 1.0
+      },
+      "latency_ms": {
+        "total_ms": {
+          "n": 8,
+          "mean": 420.07392500454444,
+          "median": 378.2119000097737,
+          "p95": 730.003000004217,
+          "total": 3360.5914000363555
+        },
+        "inference_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "retrieval_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "validation_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "queue_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "worker_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "end_to_end_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        }
+      },
+      "calls": 0,
+      "failed_calls": 0,
+      "cache_hits": 0,
+      "tokens": {
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null
+      },
+      "cost": null,
+      "currency": null,
+      "cost_per": {
+        "request": null,
+        "successful_review": null,
+        "evaluated_case": null,
+        "correct_finding": null
+      }
+    }
+  },
+  "comparisons": [],
+  "limitations": [
+    "Synthetic provisional labels",
+    "Exact anchors and term matching are proxies",
+    "Mock runs are contract tests only",
+    "No inference cost without usage and prices"
+  ]
+}

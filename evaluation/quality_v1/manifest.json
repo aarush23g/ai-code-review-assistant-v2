@@ -1,0 +1,232 @@
+{
+  "cases": {
+    "Q01": {
+      "case_id": "Q01",
+      "checksum": "fc44b823ba3172b1e02cbd0e8d07f76a9b4281ec32b6bf8a15007b3279ade751",
+      "dataset_version": "1.0.0",
+      "difficulty": "contextual",
+      "group": "average",
+      "language": "Python",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "development"
+    },
+    "Q02": {
+      "case_id": "Q02",
+      "checksum": "a37ecc4bd4c310f14d42dbf9cacbc125639be1b6f90e53b10d4cc4e3b557ca70",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "stock",
+      "language": "JavaScript",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "development"
+    },
+    "Q03": {
+      "case_id": "Q03",
+      "checksum": "9bf547256b32b72ee32870897be1c0aea2046c30bb8316bf6704f86d21e1011b",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "alias",
+      "language": "TypeScript",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "development"
+    },
+    "Q04": {
+      "case_id": "Q04",
+      "checksum": "22ef14d29ec55241d9e0419886dcb27ef42cb9f9093576e66dba589141c4edb7",
+      "dataset_version": "1.0.0",
+      "difficulty": "contextual",
+      "group": "label",
+      "language": "Java",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "development"
+    },
+    "Q05": {
+      "case_id": "Q05",
+      "checksum": "7a40cc0d1226158f0568fbea75fc84612d244cf6c17404e000c749340587d8c0",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "invoice",
+      "language": "Python",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "validation"
+    },
+    "Q06": {
+      "case_id": "Q06",
+      "checksum": "c3759e4789ce4d554f31c2ef45bb96fb9064c6afe627972110b70d75d0f38f17",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "dedupe",
+      "language": "Python",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "validation"
+    },
+    "Q07": {
+      "case_id": "Q07",
+      "checksum": "f38d278327fb47457319650bcba37f3b0edfe1fc5edae5e5234f2889244d7dd8",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "prices",
+      "language": "Python",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "development"
+    },
+    "Q08": {
+      "case_id": "Q08",
+      "checksum": "21f3eb328b093a63250aea2e1e47f0101abbe143d48c020698ac3f82716ddb84",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "ids",
+      "language": "TypeScript",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "validation"
+    },
+    "Q09": {
+      "case_id": "Q09",
+      "checksum": "12f8f17cb93524303a215b9e023b0976949d1e3a220f9a820a44bab6f8f72a83",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "trim",
+      "language": "JavaScript",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "held_out"
+    },
+    "Q10": {
+      "case_id": "Q10",
+      "checksum": "2f80dfa939adf5df5fd19e72aca56be7f48a686cd8a0f1ecd990bac56f8c7d0f",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "import",
+      "language": "Python",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "validation"
+    },
+    "Q11": {
+      "case_id": "Q11",
+      "checksum": "de9a1c790f4d19f59f52c8286ac520cb231d5239faed34939e84db7656130d1e",
+      "dataset_version": "1.0.0",
+      "difficulty": "contextual",
+      "group": "port",
+      "language": "Java",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "held_out"
+    },
+    "Q12": {
+      "case_id": "Q12",
+      "checksum": "33591f722f527d7471261917ecab2640f2f7bec610528548b1ec4f9fdbb1aebf",
+      "dataset_version": "1.0.0",
+      "difficulty": "contextual",
+      "group": "grade",
+      "language": "TypeScript",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "validation"
+    },
+    "Q13": {
+      "case_id": "Q13",
+      "checksum": "ff998c7cb11593d95bd8a5200b693031ca7ec7c507e02af86c237393a051b891",
+      "dataset_version": "1.0.0",
+      "difficulty": "contextual",
+      "group": "money",
+      "language": "JavaScript",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "development"
+    },
+    "Q14": {
+      "case_id": "Q14",
+      "checksum": "2d30752f67075bf8ffce943e5b3ddbd965719cbe4bad23adb8d5542f803282a5",
+      "dataset_version": "1.0.0",
+      "difficulty": "contextual",
+      "group": "bounds",
+      "language": "Java",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "development"
+    },
+    "Q15": {
+      "case_id": "Q15",
+      "checksum": "3343721acf251cd0a179d0ef16035765014df4c05d57af6b0e090c9b7ad0f621",
+      "dataset_version": "1.0.0",
+      "difficulty": "contextual",
+      "group": "retry",
+      "language": "Python",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "held_out"
+    },
+    "Q16": {
+      "case_id": "Q16",
+      "checksum": "49456be68a3b048f0ac4a439fbfe9f8d134eb7fd5f62941091d3c2d696e61fe1",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "banner",
+      "language": "Java",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "held_out"
+    },
+    "Q17": {
+      "case_id": "Q17",
+      "checksum": "bff8ed36ac00bf6f1784943b54f5b6aa9157c81630c29931c3d4447d096ef877",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "split",
+      "language": "Python",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "development"
+    },
+    "Q18": {
+      "case_id": "Q18",
+      "checksum": "5e58cd462c50e049ae964731befdda73d54bdc6a21380159069f34a8f4778609",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "audit",
+      "language": "Python",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "held_out"
+    },
+    "Q19": {
+      "case_id": "Q19",
+      "checksum": "7e798f5fe2fbf2de0c5847feb879e4a116feec720e80c73fb90334cc2f61bb54",
+      "dataset_version": "1.0.0",
+      "difficulty": "isolated",
+      "group": "weight",
+      "language": "TypeScript",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "development"
+    },
+    "Q20": {
+      "case_id": "Q20",
+      "checksum": "44e91acfa29d32396323d880ebc47306c6fd48eedd0e9fc43b75cdb5435f864f",
+      "dataset_version": "1.0.0",
+      "difficulty": "contextual",
+      "group": "status",
+      "language": "JavaScript",
+      "provenance": "Codex authored",
+      "source": "synthetic",
+      "split": "development"
+    }
+  },
+  "seed": 42,
+  "smoke": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04"
+  ],
+  "version": "1.0.0"
+}

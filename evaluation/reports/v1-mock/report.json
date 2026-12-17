@@ -1,0 +1,1727 @@
+{
+  "plan": {
+    "run_id": "v1-mock",
+    "mode": "mock",
+    "dataset": "quality",
+    "version": "1.0.0",
+    "checksum": "57f233de752b7e385939f8805359bae27bfe7ea829d1a348fdab5df0a6d43f65",
+    "split": "all",
+    "case_ids": [
+      "Q20",
+      "Q06",
+      "Q15",
+      "Q05",
+      "Q10",
+      "Q14",
+      "Q16",
+      "Q19",
+      "Q07",
+      "Q13",
+      "Q18",
+      "Q11",
+      "Q02",
+      "Q12",
+      "Q03",
+      "Q17",
+      "Q08",
+      "Q09",
+      "Q01",
+      "Q04"
+    ],
+    "case_count": 20,
+    "seed": 42,
+    "prompt_version": "quality-2.0",
+    "timeout": 45,
+    "max_cost_usd": 0,
+    "configurations": [
+      {
+        "id": "mock",
+        "provider": "mock",
+        "model": "fixture-v1",
+        "retrieval": true,
+        "validation": true,
+        "dedup": true,
+        "queue": false,
+        "cache": "off",
+        "endpoint_digest": null,
+        "context": 32768,
+        "price": null
+      }
+    ],
+    "configuration_count": 1,
+    "request_ceiling": 42,
+    "transmission": "Frozen synthetic diffs, selected support and review prompts only",
+    "token_ceiling": 1376256,
+    "cost_ceiling_usd": 0,
+    "revision": "3798ea85aa5f875c2e29349e91aad275412f241add55af16c014c1d60611fa51",
+    "environment": {
+      "python": "3.11.18",
+      "os": "Windows",
+      "ruff": "0.6.9",
+      "openai": "1.51.0"
+    },
+    "generation": {
+      "output_limit": 1500,
+      "summary_temperature": 0.2,
+      "inline_temperature": 0.1,
+      "fallback": false,
+      "top_k": 4
+    },
+    "timestamp": "2026-12-16T16:32:44.828711+00:00",
+    "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a"
+  },
+  "rows": [
+    {
+      "case_id": "Q20",
+      "configuration": "mock",
+      "language": "JavaScript",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['JavaScript'], bytes=4551, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 4963,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 1209,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.263
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['JavaScript'], bytes=2703, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3883,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 939,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.204
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['JavaScript'], bytes=2549, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3814,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 922,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.153
+        }
+      ],
+      "rejections": [],
+      "total_ms": 21.80940000107512,
+      "retrieval_ms": 4.458000010345131,
+      "validation_ms": 0.08899997919797897,
+      "inference_ms": 0.2801000082399696,
+      "review_id": "1ee66a1aef8237cbed18907e",
+      "matches": [],
+      "missed": [],
+      "categories": []
+    },
+    {
+      "case_id": "Q06",
+      "configuration": "mock",
+      "language": "Python",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2175, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3331,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 801,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.232
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2020, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3383,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 814,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.154
+        }
+      ],
+      "rejections": [],
+      "total_ms": 20.085600001038983,
+      "retrieval_ms": 1.0071999859064817,
+      "validation_ms": 0.05930001498199999,
+      "inference_ms": 0.15049998182803392,
+      "review_id": "3c320ee0b5ccb534b92b9b2b",
+      "matches": [],
+      "missed": [],
+      "categories": []
+    },
+    {
+      "case_id": "Q15",
+      "configuration": "mock",
+      "language": "Python",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=5025, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 5147,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 1255,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.269
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2924, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 4001,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 969,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.176
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2750, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3878,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 938,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.203
+        }
+      ],
+      "rejections": [],
+      "total_ms": 18.276599992532283,
+      "retrieval_ms": 3.67879998520948,
+      "validation_ms": 0.08829997386783361,
+      "inference_ms": 0.27900002896785736,
+      "review_id": "9d661bd6143767e3bfa641b0",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "testing"
+      ]
+    },
+    {
+      "case_id": "Q05",
+      "configuration": "mock",
+      "language": "Python",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2250, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3385,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 815,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.182
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2091, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3437,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 828,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.121
+        }
+      ],
+      "rejections": [],
+      "total_ms": 13.221500004874542,
+      "retrieval_ms": 1.9354000105522573,
+      "validation_ms": 0.05259999306872487,
+      "inference_ms": 0.12689997674897313,
+      "review_id": "ae4118106308eaf8ba5ab65c",
+      "matches": [],
+      "missed": [
+        0,
+        1
+      ],
+      "categories": [
+        "maintainability",
+        "correctness"
+      ]
+    },
+    {
+      "case_id": "Q10",
+      "configuration": "mock",
+      "language": "Python",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2348, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3421,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 824,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.511
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2177, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3473,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 837,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.547
+        }
+      ],
+      "rejections": [],
+      "total_ms": 22.33539998997003,
+      "retrieval_ms": 1.872900000307709,
+      "validation_ms": 0.0926000066101551,
+      "inference_ms": 0.4412999842315912,
+      "review_id": "b45aa3e8a057a7bd8b9189e0",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "maintainability"
+      ]
+    },
+    {
+      "case_id": "Q14",
+      "configuration": "mock",
+      "language": "Java",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Java'], bytes=2676, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3683,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 889,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.124
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Java'], bytes=2491, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3735,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 902,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.245
+        }
+      ],
+      "rejections": [],
+      "total_ms": 15.713999979197979,
+      "retrieval_ms": 0.694099988322705,
+      "validation_ms": 0.048900023102760315,
+      "inference_ms": 0.16709999181330204,
+      "review_id": "4f0c0371949f8845004a9587",
+      "matches": [],
+      "missed": [],
+      "categories": []
+    },
+    {
+      "case_id": "Q16",
+      "configuration": "mock",
+      "language": "Java",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Java'], bytes=3687, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 4487,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 1090,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.148
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Java'], bytes=3464, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 4539,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 1103,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.128
+        }
+      ],
+      "rejections": [],
+      "total_ms": 13.784200011286885,
+      "retrieval_ms": 1.5251000004354864,
+      "validation_ms": 0.038700003642588854,
+      "inference_ms": 0.1269000058528036,
+      "review_id": "b9abe117277b49215b9181a6",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "duplication"
+      ]
+    },
+    {
+      "case_id": "Q19",
+      "configuration": "mock",
+      "language": "TypeScript",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['TypeScript'], bytes=2600, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3658,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 883,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.203
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['TypeScript'], bytes=2425, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3710,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 896,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.111
+        }
+      ],
+      "rejections": [],
+      "total_ms": 19.915000011678785,
+      "retrieval_ms": 0.8581000147387385,
+      "validation_ms": 0.04680000711232424,
+      "inference_ms": 0.14019999071024358,
+      "review_id": "be790893baa57825755ed9d1",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "correctness"
+      ]
+    },
+    {
+      "case_id": "Q07",
+      "configuration": "mock",
+      "language": "Python",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2236, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3349,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 806,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.219
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2073, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3401,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 819,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.16
+        }
+      ],
+      "rejections": [],
+      "total_ms": 18.35689999279566,
+      "retrieval_ms": 0.8052000193856657,
+      "validation_ms": 0.061400001868605614,
+      "inference_ms": 0.1647000026423484,
+      "review_id": "dff8e7feff85a434b99a2630",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "maintainability"
+      ]
+    },
+    {
+      "case_id": "Q13",
+      "configuration": "mock",
+      "language": "JavaScript",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['JavaScript'], bytes=2738, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3753,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 907,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.204
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['JavaScript'], bytes=2557, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3805,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 920,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.156
+        }
+      ],
+      "rejections": [],
+      "total_ms": 15.873700001975521,
+      "retrieval_ms": 2.5107999972533435,
+      "validation_ms": 0.05870001041330397,
+      "inference_ms": 0.16150000737980008,
+      "review_id": "99a6bdeed00e158947051b60",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "correctness"
+      ]
+    },
+    {
+      "case_id": "Q18",
+      "configuration": "mock",
+      "language": "Python",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=3645, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 4504,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 1094,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.225
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=3434, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 4556,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 1107,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.18
+        }
+      ],
+      "rejections": [],
+      "total_ms": 21.10849999007769,
+      "retrieval_ms": 1.2008000048808753,
+      "validation_ms": 0.06010002107359469,
+      "inference_ms": 0.1962999813258648,
+      "review_id": "141cc6988b646693fb462b44",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "performance"
+      ]
+    },
+    {
+      "case_id": "Q11",
+      "configuration": "mock",
+      "language": "Java",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Java'], bytes=2981, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3865,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 935,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.37
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Java'], bytes=2774, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3917,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 948,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.174
+        }
+      ],
+      "rejections": [],
+      "total_ms": 26.971999992383644,
+      "retrieval_ms": 9.418800007551908,
+      "validation_ms": 0.05909998435527086,
+      "inference_ms": 0.26840000646188855,
+      "review_id": "0d93f96675deb38597109b0a",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "error_handling"
+      ]
+    },
+    {
+      "case_id": "Q02",
+      "configuration": "mock",
+      "language": "JavaScript",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['JavaScript'], bytes=2281, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3418,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 823,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.206
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['JavaScript'], bytes=2122, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3470,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 836,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.158
+        }
+      ],
+      "rejections": [],
+      "total_ms": 29.753099981462583,
+      "retrieval_ms": 1.0500999924261123,
+      "validation_ms": 0.06099996971897781,
+      "inference_ms": 0.15820004045963287,
+      "review_id": "5eedc5df10d61c06080d1b0a",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "correctness"
+      ]
+    },
+    {
+      "case_id": "Q12",
+      "configuration": "mock",
+      "language": "TypeScript",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['TypeScript'], bytes=2736, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3742,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 904,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.255
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['TypeScript'], bytes=2551, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3794,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 917,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.165
+        }
+      ],
+      "rejections": [],
+      "total_ms": 24.442599999019876,
+      "retrieval_ms": 2.611500007333234,
+      "validation_ms": 0.06239998037926853,
+      "inference_ms": 0.20979999681003392,
+      "review_id": "7d4e89f8f40aa70c67b35635",
+      "matches": [],
+      "missed": [],
+      "categories": []
+    },
+    {
+      "case_id": "Q03",
+      "configuration": "mock",
+      "language": "TypeScript",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['TypeScript'], bytes=2331, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3481,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 839,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.214
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['TypeScript'], bytes=2172, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3533,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 852,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.131
+        }
+      ],
+      "rejections": [],
+      "total_ms": 13.784500013571233,
+      "retrieval_ms": 0.8768999832682312,
+      "validation_ms": 0.05460000829771161,
+      "inference_ms": 0.15879998682066798,
+      "review_id": "c1f5cc732f183de5a76a14d6",
+      "matches": [],
+      "missed": [],
+      "categories": []
+    },
+    {
+      "case_id": "Q17",
+      "configuration": "mock",
+      "language": "Python",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2495, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3609,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 871,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.186
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2332, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3661,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 884,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.159
+        }
+      ],
+      "rejections": [],
+      "total_ms": 15.577399986796081,
+      "retrieval_ms": 1.4673999976366758,
+      "validation_ms": 0.05019997479394078,
+      "inference_ms": 0.16439997125416994,
+      "review_id": "18e60bfbdb93474085b561bf",
+      "matches": [],
+      "missed": [],
+      "categories": []
+    },
+    {
+      "case_id": "Q08",
+      "configuration": "mock",
+      "language": "TypeScript",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['TypeScript'], bytes=2411, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3561,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 859,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.21
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['TypeScript'], bytes=2252, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3613,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 872,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 2.67
+        }
+      ],
+      "rejections": [],
+      "total_ms": 20.943600015016273,
+      "retrieval_ms": 2.4662999785505235,
+      "validation_ms": 2.591800002846867,
+      "inference_ms": 0.13870003749616444,
+      "review_id": "25cdc568e9aa18a0b4f2bc66",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "performance"
+      ]
+    },
+    {
+      "case_id": "Q09",
+      "configuration": "mock",
+      "language": "JavaScript",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['JavaScript'], bytes=2354, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3491,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 841,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.861
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['JavaScript'], bytes=2195, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3543,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 854,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.17
+        }
+      ],
+      "rejections": [],
+      "total_ms": 25.912400014931336,
+      "retrieval_ms": 0.870500021846965,
+      "validation_ms": 0.069500005338341,
+      "inference_ms": 0.8018999942578375,
+      "review_id": "62b99a751cd6afa72dcf3831",
+      "matches": [],
+      "missed": [],
+      "categories": []
+    },
+    {
+      "case_id": "Q01",
+      "configuration": "mock",
+      "language": "Python",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [
+        {
+          "filename": "mean.py",
+          "line": 2,
+          "category": "correctness",
+          "title": "Possible zero denominator",
+          "explanation": "An empty input has length zero.",
+          "evidence": "    return sum(values) / len(values)"
+        }
+      ],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2417, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3471,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 836,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.207
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Python'], bytes=2244, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3523,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 849,
+            "output": 235
+          },
+          "rejected": [],
+          "duration_ms": 2.256
+        }
+      ],
+      "rejections": [
+        "outside_changed_lines",
+        "duplicate"
+      ],
+      "total_ms": 26.9679999910295,
+      "retrieval_ms": 4.455299989785999,
+      "validation_ms": 0.16050002886913717,
+      "inference_ms": 2.139099990017712,
+      "review_id": "61c0ab52fe7d727b0881f893",
+      "matches": [
+        {
+          "reference": 0,
+          "duplicate": false,
+          "correct_file": true,
+          "valid_line": true,
+          "accurate_location": true,
+          "valid_evidence": true
+        }
+      ],
+      "missed": [],
+      "categories": [
+        "correctness"
+      ]
+    },
+    {
+      "case_id": "Q04",
+      "configuration": "mock",
+      "language": "Java",
+      "fingerprint": "682dca39836d84cd541c565fc14670882f9198c6f92e5ee18c7043fb6461c76a",
+      "attempt": 1,
+      "status": "success",
+      "predictions": [],
+      "requests": [
+        {
+          "kind": "summary",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Java'], bytes=2910, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3815,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 922,
+            "output": 23
+          },
+          "rejected": [],
+          "duration_ms": 0.207
+        },
+        {
+          "kind": "inline",
+          "provider": "mock",
+          "model": "fixture-v1",
+          "requested_model": "fixture-v1",
+          "prompt_version": "quality-2.0",
+          "route": "rule 1, languages=['Java'], bytes=2707, window=32768, removed=0",
+          "removed": [],
+          "input_bound": 3867,
+          "output_reserved": 1500,
+          "called": true,
+          "cache": "off",
+          "price": null,
+          "usage": null,
+          "usage_source": "unavailable",
+          "cost": null,
+          "estimated_tokens": {
+            "input": 935,
+            "output": 4
+          },
+          "rejected": [],
+          "duration_ms": 0.181
+        }
+      ],
+      "rejections": [],
+      "total_ms": 19.50379999470897,
+      "retrieval_ms": 1.0134000040125102,
+      "validation_ms": 0.059200014220550656,
+      "inference_ms": 0.176099973032251,
+      "review_id": "5262de7afb47b7be444cab9f",
+      "matches": [],
+      "missed": [
+        0
+      ],
+      "categories": [
+        "correctness"
+      ]
+    }
+  ],
+  "metrics": {
+    "mock": {
+      "total": 20,
+      "successful": 20,
+      "failed": 0,
+      "skipped": 0,
+      "scored": 20,
+      "coverage": 1.0,
+      "success_rate": 1.0,
+      "failure_rate": 0.0,
+      "timeout_rate": 0.0,
+      "invalid_output_rate": 0.0,
+      "errors": {},
+      "cases": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1.0,
+        "recall": 0.07692307692307693,
+        "f1": 0.14285714285714285,
+        "tn": 7,
+        "fpr": 0.0,
+        "fpr_95": [
+          0,
+          0.35433884297520657
+        ],
+        "recall_95": [
+          0.013710066379696325,
+          0.3331453392824736
+        ]
+      },
+      "micro": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 13,
+        "precision": 1.0,
+        "recall": 0.07142857142857142,
+        "f1": 0.13333333333333333
+      },
+      "macro": {
+        "precision": 1.0,
+        "recall": 0.027777777777777776,
+        "f1": 0.047619047619047616
+      },
+      "category": {
+        "correctness": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.16666666666666666,
+          "f1": 0.2857142857142857
+        },
+        "duplication": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "error_handling": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "maintainability": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "performance": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "testing": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "language": {
+        "Java": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "JavaScript": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "Python": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.14285714285714285,
+          "f1": 0.25
+        },
+        "TypeScript": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "review": {
+        "duplicate": 0.0,
+        "correct_file": 1.0,
+        "valid_line": 1.0,
+        "valid_evidence": 1.0,
+        "accurate_location": 1.0,
+        "unsupported": 0.0,
+        "relevance": 1.0
+      },
+      "latency_ms": {
+        "total_ms": {
+          "n": 20,
+          "mean": 20.21690999827115,
+          "median": 20.000300006358884,
+          "p95": 26.971999992383644,
+          "total": 404.338199965423
+        },
+        "inference_ms": {
+          "n": 20,
+          "mean": 0.3224949978175573,
+          "median": 0.16589999722782522,
+          "p95": 0.8018999942578375,
+          "total": 6.449899956351146
+        },
+        "retrieval_ms": {
+          "n": 20,
+          "mean": 2.2388299999875017,
+          "median": 1.4962499990360811,
+          "p95": 4.458000010345131,
+          "total": 44.77659999975003
+        },
+        "validation_ms": {
+          "n": 20,
+          "mean": 0.19323500018799677,
+          "median": 0.05970001802779734,
+          "p95": 0.16050002886913717,
+          "total": 3.8647000037599355
+        },
+        "queue_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "worker_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "end_to_end_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        }
+      },
+      "calls": 42,
+      "failed_calls": 0,
+      "cache_hits": 0,
+      "tokens": {
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null
+      },
+      "cost": null,
+      "currency": null,
+      "cost_per": {
+        "request": null,
+        "successful_review": null,
+        "evaluated_case": null,
+        "correct_finding": null
+      }
+    }
+  },
+  "comparisons": [],
+  "limitations": [
+    "Synthetic provisional labels",
+    "Exact anchors and term matching are proxies",
+    "Mock runs are contract tests only",
+    "No inference cost without usage and prices"
+  ]
+}

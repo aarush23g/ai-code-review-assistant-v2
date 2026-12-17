@@ -1,0 +1,380 @@
+{
+  "plan": {
+    "run_id": "v1-offline",
+    "mode": "offline",
+    "dataset": "quality",
+    "version": "1.0.0",
+    "checksum": "57f233de752b7e385939f8805359bae27bfe7ea829d1a348fdab5df0a6d43f65",
+    "split": "all",
+    "case_ids": [
+      "Q20",
+      "Q06",
+      "Q15",
+      "Q05",
+      "Q10",
+      "Q14",
+      "Q16",
+      "Q19",
+      "Q07",
+      "Q13",
+      "Q18",
+      "Q11",
+      "Q02",
+      "Q12",
+      "Q03",
+      "Q17",
+      "Q08",
+      "Q09",
+      "Q01",
+      "Q04"
+    ],
+    "case_count": 20,
+    "seed": 42,
+    "prompt_version": "quality-2.0",
+    "timeout": 45,
+    "max_cost_usd": 0,
+    "configurations": [
+      {
+        "id": "offline",
+        "provider": "none",
+        "model": "integrity",
+        "retrieval": false,
+        "validation": false,
+        "dedup": false,
+        "queue": false,
+        "cache": "off",
+        "endpoint_digest": null,
+        "context": 32768,
+        "price": null
+      }
+    ],
+    "configuration_count": 1,
+    "request_ceiling": 0,
+    "transmission": "Frozen synthetic diffs, selected support and review prompts only",
+    "token_ceiling": 0,
+    "cost_ceiling_usd": 0,
+    "revision": "3798ea85aa5f875c2e29349e91aad275412f241add55af16c014c1d60611fa51",
+    "environment": {
+      "python": "3.11.18",
+      "os": "Windows",
+      "ruff": "0.6.9",
+      "openai": "1.51.0"
+    },
+    "generation": {
+      "output_limit": 1500,
+      "summary_temperature": 0.2,
+      "inline_temperature": 0.1,
+      "fallback": false,
+      "top_k": 4
+    },
+    "timestamp": "2026-12-16T16:32:29.800010+00:00",
+    "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44"
+  },
+  "rows": [
+    {
+      "case_id": "Q20",
+      "configuration": "offline",
+      "language": "JavaScript",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q06",
+      "configuration": "offline",
+      "language": "Python",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q15",
+      "configuration": "offline",
+      "language": "Python",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q05",
+      "configuration": "offline",
+      "language": "Python",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q10",
+      "configuration": "offline",
+      "language": "Python",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q14",
+      "configuration": "offline",
+      "language": "Java",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q16",
+      "configuration": "offline",
+      "language": "Java",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q19",
+      "configuration": "offline",
+      "language": "TypeScript",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q07",
+      "configuration": "offline",
+      "language": "Python",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q13",
+      "configuration": "offline",
+      "language": "JavaScript",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q18",
+      "configuration": "offline",
+      "language": "Python",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q11",
+      "configuration": "offline",
+      "language": "Java",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q02",
+      "configuration": "offline",
+      "language": "JavaScript",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q12",
+      "configuration": "offline",
+      "language": "TypeScript",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q03",
+      "configuration": "offline",
+      "language": "TypeScript",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q17",
+      "configuration": "offline",
+      "language": "Python",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q08",
+      "configuration": "offline",
+      "language": "TypeScript",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q09",
+      "configuration": "offline",
+      "language": "JavaScript",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q01",
+      "configuration": "offline",
+      "language": "Python",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    },
+    {
+      "case_id": "Q04",
+      "configuration": "offline",
+      "language": "Java",
+      "fingerprint": "cf1f1f3e61c7d66519eafe1cf321cf95805ac6d22eedc0e449df250711b12a44",
+      "attempt": 1,
+      "status": "success",
+      "checks": "manifest, checksums, groups and coordinates"
+    }
+  ],
+  "metrics": {
+    "offline": {
+      "total": 20,
+      "successful": 20,
+      "failed": 0,
+      "skipped": 0,
+      "scored": 0,
+      "coverage": 0.0,
+      "success_rate": 1.0,
+      "failure_rate": 0.0,
+      "timeout_rate": 0.0,
+      "invalid_output_rate": 0.0,
+      "errors": {},
+      "cases": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "tn": 0,
+        "fpr": null,
+        "fpr_95": null,
+        "recall_95": null
+      },
+      "micro": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "macro": {
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "category": {},
+      "language": {},
+      "review": {
+        "duplicate": null,
+        "correct_file": null,
+        "valid_line": null,
+        "valid_evidence": null,
+        "accurate_location": null,
+        "unsupported": null,
+        "relevance": null
+      },
+      "latency_ms": {
+        "total_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "inference_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "retrieval_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "validation_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "queue_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "worker_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        },
+        "end_to_end_ms": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "total": null
+        }
+      },
+      "calls": 0,
+      "failed_calls": 0,
+      "cache_hits": 0,
+      "tokens": {
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "total_tokens": null
+      },
+      "cost": null,
+      "currency": null,
+      "cost_per": {
+        "request": null,
+        "successful_review": null,
+        "evaluated_case": null,
+        "correct_finding": null
+      }
+    }
+  },
+  "comparisons": [],
+  "limitations": [
+    "Synthetic provisional labels",
+    "Exact anchors and term matching are proxies",
+    "Mock runs are contract tests only",
+    "No inference cost without usage and prices"
+  ]
+}

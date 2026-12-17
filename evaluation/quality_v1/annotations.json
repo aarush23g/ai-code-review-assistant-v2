@@ -1,0 +1,373 @@
+{
+  "Q01": {
+    "category": [
+      "correctness"
+    ],
+    "expected_behavior": "Return zero for an empty sample",
+    "expected_findings": [
+      {
+        "category": "correctness",
+        "expected_behavior": "Return zero for an empty sample",
+        "expected_location": {
+          "filename": "mean.py",
+          "line": 2
+        },
+        "terms": [
+          "empty",
+          "zero"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q02": {
+    "category": [
+      "correctness"
+    ],
+    "expected_behavior": "Allow shipping exactly the available stock",
+    "expected_findings": [
+      {
+        "category": "correctness",
+        "expected_behavior": "Allow shipping exactly the available stock",
+        "expected_location": {
+          "filename": "stock.js",
+          "line": 2
+        },
+        "terms": [
+          "equal",
+          "exact",
+          ">="
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q03": {
+    "category": [
+      "clean"
+    ],
+    "expected_behavior": "Meet the supplied contract with no reportable issues",
+    "expected_findings": [],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q04": {
+    "category": [
+      "correctness"
+    ],
+    "expected_behavior": "Missing input maps to an empty label",
+    "expected_findings": [
+      {
+        "category": "correctness",
+        "expected_behavior": "Missing input maps to an empty label",
+        "expected_location": {
+          "filename": "Label.java",
+          "line": 3
+        },
+        "terms": [
+          "null"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q05": {
+    "category": [
+      "correctness",
+      "maintainability"
+    ],
+    "expected_behavior": "Eliminate the unused local by returning it; Return price multiplied by units",
+    "expected_findings": [
+      {
+        "category": "maintainability",
+        "expected_behavior": "Eliminate the unused local by returning it",
+        "expected_location": {
+          "filename": "bill.py",
+          "line": 2
+        },
+        "terms": [
+          "unused",
+          "assigned",
+          "never used"
+        ]
+      },
+      {
+        "category": "correctness",
+        "expected_behavior": "Return price multiplied by units",
+        "expected_location": {
+          "filename": "bill.py",
+          "line": 3
+        },
+        "terms": [
+          "subtotal",
+          "units",
+          "quantity"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q06": {
+    "category": [
+      "clean"
+    ],
+    "expected_behavior": "Meet the supplied contract with no reportable issues",
+    "expected_findings": [],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q07": {
+    "category": [
+      "maintainability"
+    ],
+    "expected_behavior": "Keep one unambiguous price per item",
+    "expected_findings": [
+      {
+        "category": "maintainability",
+        "expected_behavior": "Keep one unambiguous price per item",
+        "expected_location": {
+          "filename": "menu.py",
+          "line": 4
+        },
+        "terms": [
+          "repeat",
+          "duplicate",
+          "overwrite"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q08": {
+    "category": [
+      "performance"
+    ],
+    "expected_behavior": "Build the membership set once",
+    "expected_findings": [
+      {
+        "category": "performance",
+        "expected_behavior": "Build the membership set once",
+        "expected_location": {
+          "filename": "ids.ts",
+          "line": 2
+        },
+        "terms": [
+          "set",
+          "rebuild",
+          "repeated"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q09": {
+    "category": [
+      "clean"
+    ],
+    "expected_behavior": "Meet the supplied contract with no reportable issues",
+    "expected_findings": [],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q10": {
+    "category": [
+      "maintainability"
+    ],
+    "expected_behavior": "Remove the unreferenced import",
+    "expected_findings": [
+      {
+        "category": "maintainability",
+        "expected_behavior": "Remove the unreferenced import",
+        "expected_location": {
+          "filename": "catalog.py",
+          "line": 1
+        },
+        "terms": [
+          "unused",
+          "never used"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q11": {
+    "category": [
+      "error_handling"
+    ],
+    "expected_behavior": "Return 8080 for malformed text",
+    "expected_findings": [
+      {
+        "category": "error_handling",
+        "expected_behavior": "Return 8080 for malformed text",
+        "expected_location": {
+          "filename": "Port.java",
+          "line": 3
+        },
+        "terms": [
+          "exception",
+          "format",
+          "parse"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q12": {
+    "category": [
+      "clean"
+    ],
+    "expected_behavior": "Meet the supplied contract with no reportable issues",
+    "expected_findings": [],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q13": {
+    "category": [
+      "correctness"
+    ],
+    "expected_behavior": "Apply the conversion once",
+    "expected_findings": [
+      {
+        "category": "correctness",
+        "expected_behavior": "Apply the conversion once",
+        "expected_location": {
+          "filename": "cart.js",
+          "line": 3
+        },
+        "terms": [
+          "100",
+          "twice",
+          "double"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q14": {
+    "category": [
+      "clean"
+    ],
+    "expected_behavior": "Meet the supplied contract with no reportable issues",
+    "expected_findings": [],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q15": {
+    "category": [
+      "testing"
+    ],
+    "expected_behavior": "Cover the new cap in the complete test suite",
+    "expected_findings": [
+      {
+        "category": "testing",
+        "expected_behavior": "Cover the new cap in the complete test suite",
+        "expected_location": {
+          "filename": "delay.py",
+          "line": 4
+        },
+        "terms": [
+          "test",
+          "coverage"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q16": {
+    "category": [
+      "duplication"
+    ],
+    "expected_behavior": "Share normalization between methods",
+    "expected_findings": [
+      {
+        "category": "duplication",
+        "expected_behavior": "Share normalization between methods",
+        "expected_location": {
+          "filename": "Banner.java",
+          "line": 7
+        },
+        "terms": [
+          "duplicate",
+          "repeat",
+          "extract"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q17": {
+    "category": [
+      "clean"
+    ],
+    "expected_behavior": "Meet the supplied contract with no reportable issues",
+    "expected_findings": [],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q18": {
+    "category": [
+      "performance"
+    ],
+    "expected_behavior": "Use a membership set for large batches",
+    "expected_findings": [
+      {
+        "category": "performance",
+        "expected_behavior": "Use a membership set for large batches",
+        "expected_location": {
+          "filename": "audit.py",
+          "line": 9
+        },
+        "terms": [
+          "linear",
+          "quadratic",
+          "set"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q19": {
+    "category": [
+      "correctness"
+    ],
+    "expected_behavior": "Convert grams to kilograms by division",
+    "expected_findings": [
+      {
+        "category": "correctness",
+        "expected_behavior": "Convert grams to kilograms by division",
+        "expected_location": {
+          "filename": "weights.ts",
+          "line": 2
+        },
+        "terms": [
+          "divide",
+          "division",
+          "/ 1000"
+        ]
+      }
+    ],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  },
+  "Q20": {
+    "category": [
+      "clean"
+    ],
+    "expected_behavior": "Meet the supplied contract with no reportable issues",
+    "expected_findings": [],
+    "label_source": "Codex reference before predictions",
+    "verification_status": "provisional"
+  }
+}

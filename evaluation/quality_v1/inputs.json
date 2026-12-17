@@ -1,0 +1,138 @@
+{
+  "Q01": {
+    "input_diff": {
+      "mean.py": "@@ -0,0 +1,2 @@\n+def average(values):\n+    return sum(values) / len(values)"
+    },
+    "supporting_context": {
+      "README.md": "average([]) returns 0. Otherwise use the arithmetic mean."
+    }
+  },
+  "Q02": {
+    "input_diff": {
+      "stock.js": "@@ -0,0 +1,3 @@\n+export function canShip(stock, requested) {\n+  return stock > requested;\n+}"
+    },
+    "supporting_context": {}
+  },
+  "Q03": {
+    "input_diff": {
+      "display.ts": "@@ -0,0 +1,3 @@\n+export function display(name?: string): string {\n+  return name?.trim() || \"Guest\";\n+}"
+    },
+    "supporting_context": {}
+  },
+  "Q04": {
+    "input_diff": {
+      "Label.java": "@@ -0,0 +1,5 @@\n+class Label {\n+  static String label(String input) {\n+    return input.trim().toUpperCase(java.util.Locale.ROOT);\n+  }\n+}"
+    },
+    "supporting_context": {
+      "README.md": "Label.label accepts null from the import screen and displays an empty label."
+    }
+  },
+  "Q05": {
+    "input_diff": {
+      "bill.py": "@@ -0,0 +1,3 @@\n+def invoice(price, units):\n+    subtotal = price * units\n+    return price"
+    },
+    "supporting_context": {}
+  },
+  "Q06": {
+    "input_diff": {
+      "unique.py": "@@ -0,0 +1,2 @@\n+def unique(values):\n+    return list(dict.fromkeys(values))"
+    },
+    "supporting_context": {}
+  },
+  "Q07": {
+    "input_diff": {
+      "menu.py": "@@ -0,0 +1,5 @@\n+PRICES = {\n+    \"tea\": 2,\n+    \"juice\": 3,\n+    \"tea\": 4,\n+}"
+    },
+    "supporting_context": {}
+  },
+  "Q08": {
+    "input_diff": {
+      "ids.ts": "@@ -0,0 +1,3 @@\n+export function enrolled(ids: string[], active: string[]) {\n+  return ids.filter(id => new Set(active).has(id));\n+}"
+    },
+    "supporting_context": {}
+  },
+  "Q09": {
+    "input_diff": {
+      "merge.js": "@@ -0,0 +1,3 @@\n+export function joinRows(rows) {\n+  return rows.map(row => row.trim()).filter(Boolean).join(\", \");\n+}"
+    },
+    "supporting_context": {}
+  },
+  "Q10": {
+    "input_diff": {
+      "catalog.py": "@@ -0,0 +1,5 @@\n+import json\n+\n+\n+def names(items):\n+    return sorted(item.name for item in items)"
+    },
+    "supporting_context": {}
+  },
+  "Q11": {
+    "input_diff": {
+      "Port.java": "@@ -0,0 +1,6 @@\n+class Port {\n+  static int read(String text) {\n+    int port = Integer.parseInt(text);\n+    return port > 0 && port <= 65535 ? port : 8080;\n+  }\n+}"
+    },
+    "supporting_context": {
+      "README.md": "Port.read returns 8080 for any invalid input."
+    }
+  },
+  "Q12": {
+    "input_diff": {
+      "grade.ts": "@@ -0,0 +1,5 @@\n+export function grade(score: number) {\n+  if (score >= 90) return \"A\";\n+  if (score >= 80) return \"B\";\n+  return \"C\";\n+}"
+    },
+    "supporting_context": {
+      "README.md": "Grade thresholds are inclusive at 90 for A and 80 for B."
+    }
+  },
+  "Q13": {
+    "input_diff": {
+      "cart.js": "@@ -0,0 +1,3 @@\n+import { cents } from \"./money.js\";\n+export const totalCents = lines =>\n+  lines.reduce((sum, row) => sum + cents(row.price) * 100, 0);"
+    },
+    "supporting_context": {
+      "money.js": "export const cents = dollars => Math.round(dollars * 100);"
+    }
+  },
+  "Q14": {
+    "input_diff": {
+      "Range.java": "@@ -0,0 +1,5 @@\n+record Range(int low, int high) {\n+  boolean contains(int value) {\n+    return low <= value && value < high;\n+  }\n+}"
+    },
+    "supporting_context": {
+      "README.md": "Range includes low and excludes high."
+    }
+  },
+  "Q15": {
+    "input_diff": {
+      "delay.py": "@@ -0,0 +1,4 @@\n+def retry_delay(attempt):\n+    if attempt <= 0:\n+        return 0\n+    return min(60, 2 ** min(attempt, 6))",
+      "tests/test_delay.py": "@@ -0,0 +1,5 @@\n+from delay import retry_delay\n+\n+\n+def test_initial():\n+    assert retry_delay(0) == 0"
+    },
+    "supporting_context": {
+      "README.md": "tests/test_delay.py is the complete suite for retry_delay. The cap is new."
+    }
+  },
+  "Q16": {
+    "input_diff": {
+      "Banner.java": "@@ -0,0 +1,10 @@\n+class Banner {\n+  static String greeting(String name) {\n+    String text = name.trim().replace(\"_\", \" \").toLowerCase(java.util.Locale.ROOT);\n+    return \"Welcome \" + text;\n+  }\n+  static String farewell(String name) {\n+    String label = name.trim().replace(\"_\", \" \").toLowerCase(java.util.Locale.ROOT);\n+    return \"Bye \" + label;\n+  }\n+}"
+    },
+    "supporting_context": {}
+  },
+  "Q17": {
+    "input_diff": {
+      "pages.py": "@@ -0,0 +1,4 @@\n+def pages(items, size):\n+    if size <= 0:\n+        raise ValueError(\"size\")\n+    return [items[i:i + size] for i in range(0, len(items), size)]"
+    },
+    "supporting_context": {}
+  },
+  "Q18": {
+    "input_diff": {
+      "audit.py": "@@ -0,0 +1,13 @@\n+def audit(records):\n+    errors = []\n+    accepted = []\n+    for index, record in enumerate(records):\n+        title = record.get(\"title\", \"\").strip()\n+        if not title:\n+            errors.append((index, \"missing title\"))\n+            continue\n+        if title in accepted:\n+            errors.append((index, \"duplicate\"))\n+            continue\n+        accepted.append(title)\n+    return accepted, errors"
+    },
+    "supporting_context": {}
+  },
+  "Q19": {
+    "input_diff": {
+      "weights.ts": "@@ -0,0 +1,2 @@\n+export const grams = (kg: number) => kg * 1000;\n+export const kilograms = (g: number) => g * 1000;"
+    },
+    "supporting_context": {}
+  },
+  "Q20": {
+    "input_diff": {
+      "status.js": "@@ -0,0 +1,3 @@\n+export function isClosed(ticket) {\n+  return ticket.state === \"closed\" || ticket.state === \"resolved\";\n+}",
+      "summary.js": "@@ -0,0 +1,2 @@\n+import { isClosed } from \"./status.js\";\n+export const pending = tickets => tickets.filter(t => !isClosed(t));"
+    },
+    "supporting_context": {}
+  }
+}

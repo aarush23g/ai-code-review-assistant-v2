@@ -1,0 +1,7 @@
+# Voluntary acceptance sessions
+
+Status pending. No invitations or sessions conducted. Obtain permission for participation and data use before recruitment. Explain intent, duration, voluntary withdrawal, retention and deletion options. Use a pseudonymous ID and consent timestamp stored privately. Declining has no consequence. Keep contact details separate. Never store tokens, source or identifying comments in session notes.
+
+Use a disposable environment, private test repository with harmless synthetic changes, publishing off, a named short-lived grant restricted to that repository and feedback permission. Require separate approval for any inference. Start with a demo of the controls, then run the [tasks](USER_ACCEPTANCE_TESTS.md) without coaching. Randomize task order where practical. Record start and stop time, successes, assistance and failures independently of opinions. Save [notes](DEVELOPER_FEEDBACK_TEMPLATE.md) only with consent.
+
+Use [authenticated feedback](API_DOCUMENTATION.md) on genuine review/finding IDs. Do not seed categories or direct participants to rate a finding positively. If no suitable example appears, mark the task unavailable. Remove test interactions from any real sample. With approval, aggregate authenticated voluntary responses using evaluation.benchmark.scoring.feedback_rates with category counts. Report response count, unique participants, missing tasks, selection bias and distributions. Revoke grants after sessions and follow agreed retention. No automated test qualifies as acceptance.

@@ -1,0 +1,5 @@
+# Phase 4 baseline
+
+Windows PowerShell with .venv-review Python 3.11.18. Before application changes, python -m pytest -q passed 75 offline cases. python tests/run_services.py --durations=6 passed 80 with fresh PostgreSQL 16 and Redis 8 containers in 24.36 s. The worker recovery, SQLite feedback, review and evaluation regressions passed with controlled GitHub and provider fixtures. Starlette/AnyIO and Streamlit/Altair warnings remain visible. format.cmd --check, Ruff and mypy passed across 79 Python files. uv pip check found 160 compatible packages.
+
+Loopback Uvicorn served /, /health and /openapi.json with 200 and rejected unsigned webhook POST with 401 before clean shutdown. Streamlit AppTest reported zero exceptions. Dataset loader read 59 and 25 rows. No Git metadata. Verified 116 files byte for byte under .venv/p4before and saved historical checksums in .venv/p4hash.json. Recover into a new directory, retaining historical results separately. Previous snapshots retained. No local provider keys, Ollama URL or configured routes detected. No network inference probe.
