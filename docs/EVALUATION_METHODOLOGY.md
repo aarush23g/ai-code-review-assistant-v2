@@ -28,3 +28,9 @@ Sum reported input/output tokens for all called requests including observed fail
 ## Resumption
 
 The run ID names a fresh directory. Plan fingerprints prevent configuration mixing. The exclusive active.lock protects a single writer. Each case/configuration gets a started marker and an atomically replaced result. Resume reuses completed rows including failures. If interrupted, verify no process remains before archiving a stale lock. An ambiguous external attempt stops resume. Reconcile provider records before planning any new paid run. Never clear started markers to force a retry. Use a new run ID for interrupted warm pairs. The benchmark uses one attempt per case and no worker retry to avoid silently repeating calls. Results aggregate all checkpoints, independent of review history pagination.
+
+## Reproducing NIM runs
+
+Use one unambiguous route per provider/model pair. Planning uses the first exact match. Inspect `configurations[].enable_thinking` in the dry run. The isolated reviewer receives the same value. The plan digest covers it and the code revision, so changed runs need a fresh ID. The JSON report includes the plan and per-request metadata. Old reports remain readable. Missing reasoning counts stay unknown, including when only some calls report them. Zero is a measured count. Neither costs nor total tokens add this subset again.
+
+Empty choices, output exhaustion, other incomplete output and blank responses are inference failures even when inline schema validation is disabled. A valid empty findings array is a prediction. The [two owner requests](NVIDIA_NIM_COMPATIBILITY.md) are diagnostic observations outside the benchmark. Existing pricing, positive budget and authorization gates still apply.

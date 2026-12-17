@@ -419,3 +419,15 @@ Phase 3 stage J | 79 tests passed. Six threads submitted 18 events and claimed s
 Phase 3 stage K | Phase 3 complete locally. 64 original, 75 offline and 80 service-enabled tests passed. Hosted CI and live integrations remain unverified. See PHASE_3_REPORT.md.
 
 Phase 4 | 23/38 verified locally. IMPLEMENTATION COMPLETE — EXTERNAL VALIDATION PENDING. See docs/PHASE_4_REPORT.md and docs/FINAL_PROJECT_REPORT.md. No follow-on work authorized.
+
+## Post-phase maintenance checklist | NVIDIA NIM compatibility
+
+Local correction verified. See docs/NVIDIA_NIM_COMPATIBILITY.md for the file record, verification and remaining live prerequisites. Phase 4 stays at 23/38. No subsequent phase authorized.
+
+- [x] Preserve baseline and provider contracts (87 offline and 92 service tests before changes, test_contract)
+- [x] Verify optional NIM controls and SDK serialization (test_route_compatibility, test_nim_coordinates)
+- [x] Verify failure handling, reasoning counts and historical usage (test_failed_generation, test_unknown_and_bad_request)
+- [x] Verify local and Redis cache isolation (test_thinking_cache)
+- [x] Verify benchmark configuration, resume and cost gates (test_nim_benchmark)
+- [x] Verify source-line evidence without relocation (test_nim_coordinates)
+- [x] Verify regression, startup, tooling and documentation (NVIDIA_NIM_COMPATIBILITY.md, 97 offline and 103 service tests)

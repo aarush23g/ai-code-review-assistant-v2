@@ -26,6 +26,7 @@ from typing import Any
 # Ensure project root is on sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.ai.metrics import reasoning_total
 from app.ai.providers import AIError
 from app.core.config import get_settings
 from app.review.llm_reviewer import LLMReviewer
@@ -99,14 +100,15 @@ def build_pr_context(snippet: dict, mode: str) -> dict[str, Any]:
     }
 
 
-def accounted_usage(events: list[dict[str, Any]]) -> dict[str, int] | None:
+def accounted_usage(events: list[dict[str, Any]]) -> dict[str, int | None] | None:
     reported = [e["usage"] for e in events if e.get("usage")]
     if not reported:
         return None
-    return {
+    counts = {
         key: sum(u[key] for u in reported)
         for key in ("prompt_tokens", "completion_tokens", "total_tokens")
     }
+    return {**counts, "reasoning_tokens": reasoning_total(events)}
 
 
 async def _run_summary(llm: LLMReviewer, pr_context: dict, mode: str) -> dict[str, Any]:

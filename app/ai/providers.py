@@ -17,12 +17,33 @@ class Request(BaseModel):
     user: str = Field(min_length=1)
     max_output: int = Field(gt=0)
     temperature: float
+    enable_thinking: bool | None = Field(default=None, strict=True)
 
 
 class Usage(BaseModel):
     prompt_tokens: int = Field(ge=0, strict=True)
     completion_tokens: int = Field(ge=0, strict=True)
     total_tokens: int = Field(ge=0, strict=True)
+    reasoning_tokens: int | None = Field(default=None, ge=0, strict=True)
+
+    @classmethod
+    def from_chat(cls, usage: Any) -> "Usage | None":
+        if not usage:
+            return None
+        counts = cls.model_validate(usage, from_attributes=True)
+        details = (
+            usage.get("completion_tokens_details")
+            if isinstance(usage, dict)
+            else getattr(usage, "completion_tokens_details", None)
+        )
+        reasoning = (
+            details.get("reasoning_tokens")
+            if isinstance(details, dict)
+            else getattr(details, "reasoning_tokens", None)
+        )
+        if type(reasoning) is int and reasoning >= 0:
+            return counts.model_copy(update={"reasoning_tokens": reasoning})
+        return counts
 
     @model_validator(mode="after")
     def consistent(self):
@@ -37,6 +58,8 @@ class Response(BaseModel):
     provider: str = Field(min_length=1)
     usage: Usage | None = None
     partial: bool = False
+    finish_reason: str | None = None
+    empty_choices: bool = False
 
 
 class Provider(Protocol):
@@ -60,7 +83,13 @@ class Chat:
         return self.enabled
 
     async def complete(self, request: Request) -> Response:
+        options: dict[str, Any] = {}
+        if self.name == "nim" and request.enable_thinking is not None:
+            options["extra_body"] = {
+                "chat_template_kwargs": {"enable_thinking": request.enable_thinking}
+            }
         result = await self.client.chat.completions.create(
+            **options,
             model=request.model,
             temperature=request.temperature,
             max_tokens=request.max_output,
@@ -70,16 +99,17 @@ class Chat:
                 {"role": "user", "content": request.user},
             ],
         )
-        if not result.choices:
-            raise AIError("empty_response")
-        choice = result.choices[0]
-        usage = getattr(result, "usage", None)
+        choice = result.choices[0] if result.choices else None
+        # Account for returned usage before validation rejects a failed generation.
+        reason = getattr(choice, "finish_reason", None)
         return Response(
             provider=self.name,
             model=getattr(result, "model", request.model),
-            content=choice.message.content or "",
+            content=(choice.message.content or "") if choice else "",
             partial=getattr(choice, "finish_reason", "stop") != "stop",
-            usage=Usage.model_validate(usage, from_attributes=True) if usage else None,
+            finish_reason=reason,
+            empty_choices=choice is None,
+            usage=Usage.from_chat(getattr(result, "usage", None)),
         )
 
 
@@ -139,6 +169,9 @@ class Native:
             content=text,
             usage=counts,
             partial=partial,
+            finish_reason=data.get(
+                "stop_reason" if self.name == "anthropic" else "done_reason"
+            ),
         )
 
 

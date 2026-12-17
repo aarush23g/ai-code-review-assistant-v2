@@ -10,13 +10,21 @@ from app.schemas.review import InlineReviewFinding, InlineReviewResult, PRSummar
 LEVELS = ("low", "medium", "high")
 
 
-def parse(
-    response: Response, inline: bool, files: set[str], categories: list[str]
-) -> tuple[Any, list[str]]:
+def ensure_complete(response: Response) -> None:
+    if response.empty_choices:
+        raise AIError("empty_choices")
+    if response.finish_reason in ("length", "max_tokens"):
+        raise AIError("output_token_limit")
     if response.partial:
         raise AIError("incomplete_response")
     if not response.content.strip():
         raise AIError("empty_response")
+
+
+def parse(
+    response: Response, inline: bool, files: set[str], categories: list[str]
+) -> tuple[Any, list[str]]:
+    ensure_complete(response)
     try:
         data = json.loads(response.content)
         if not isinstance(data, dict):

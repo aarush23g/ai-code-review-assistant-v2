@@ -7,7 +7,7 @@ from time import perf_counter
 from typing import Any
 
 import httpx
-from openai import APITimeoutError
+from openai import APITimeoutError, BadRequestError
 
 from app.ai.budget import Budget, fit
 from app.ai.cache import ResponseCache, cache
@@ -128,6 +128,7 @@ class LLMReviewer:
         for index, (route, budget, why) in enumerate(attempts):
             req = Request(
                 model=route.model,
+                enable_thinking=route.enable_thinking,
                 system=system,
                 user=budget.prompt,
                 max_output=s.ai_output_tokens,
@@ -140,7 +141,7 @@ class LLMReviewer:
                         repository,
                         scope,
                         route.provider,
-                        req.model_dump(),
+                        req.model_dump(exclude_none=True),
                         PROMPT_VERSION,
                         s.ai_cache_epoch,
                         s.openai_base_url,
@@ -160,6 +161,7 @@ class LLMReviewer:
                 provider=route.provider,
                 model=route.model,
                 requested_model=route.model,
+                enable_thinking=req.enable_thinking,
                 prompt_version=PROMPT_VERSION,
                 route=("fallback: " if index else "") + why,
                 removed=budget.removed,
@@ -180,6 +182,7 @@ class LLMReviewer:
                 usage = response.usage if event["called"] else None
                 event.update(
                     model=response.model,
+                    finish_reason=response.finish_reason,
                     usage=usage.model_dump() if usage else None,
                     usage_source=(
                         "reported"
@@ -218,6 +221,8 @@ class LLMReviewer:
                 event["error"] = str(exc)
             except (TimeoutError, httpx.TimeoutException, APITimeoutError):
                 event["error"] = "timeout"
+            except BadRequestError:
+                event["error"] = "provider_bad_request"
             except Exception:
                 event["error"] = "provider_failure"
             finally:

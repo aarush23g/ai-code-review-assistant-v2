@@ -37,3 +37,7 @@ Phase 3 stage K | Phase 3 complete locally. 64 original, 75 offline and 80 servi
 Phase 4 | Keep historical files immutable. Use separate synthetic inputs and sealed annotations. No live inference, paid benchmarking or external contact authorized.
 
 Use frozen in-memory PR data, a single-process benchmark CLI and SQL queue fixtures. Keep fixture output distinct from real model evidence. Compare only jointly scored cases. Exclude simulated legacy results from charts and retain selected local evidence under evaluation/reports.
+
+## Post-Phase 4 maintenance | NIM compatibility
+
+Use an explicit tri-state route option as the operator's declaration of model support. Avoid model-name heuristics and arbitrary provider payloads. Preserve default cache keys and separate configured variants. Normalize empty choices so reported usage reaches accounting before rejection. Record finish metadata and numeric reasoning counts in existing JSON, with no schema migration. Keep source coordinates and prompts unchanged after verifying RIGHT-side evidence. See [tests and scope](NVIDIA_NIM_COMPATIBILITY.md).

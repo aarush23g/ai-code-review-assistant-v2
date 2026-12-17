@@ -63,3 +63,11 @@ Scoring correction 1 passed mypy. Initial Edge capture showed temporary loading 
 Edge correction 1 passed with visible charts. Docker Compose ran using the documented offline wheels on its first Phase 4 attempt. Worker exit 0.
 
 Pending evidence, no unresolved engineering retry. No configured provider, authorized budget, independent annotation sign-off or consented developer sessions. See FINAL_PROJECT_REPORT.md for required approvals. Live execution, hosted CI and publication remain unverified.
+
+## Post-Phase 4 maintenance | NIM compatibility
+
+The first implementation mypy check flagged `app/ai/metrics.py` at sum(counts) with arg-type because checking list membership did not narrow optional elements. Correction 1 validates each reported count before addition and preserves unknown totals. Import ordering was normalized by Ruff. A PowerShell search using a literal wildcard path was corrected once with the ripgrep file glob option.
+
+Live checks remain outside authorization. No inference attempts or retries by Codex. The owner's manual experiment is separate from engineering retries and Phase 4 validation.
+
+Correction 1 passed mypy across 89 files. Both full suites passed. No unresolved local engineering error.

@@ -90,6 +90,7 @@ async def test_contract(name, monkeypatch):
 
     def handler(request):
         body = json.loads(request.content)
+        assert "enable_thinking" not in json.dumps(body) and "extra_body" not in body
         if name == "anthropic":
             assert body["system"] == "rules" and body["max_tokens"] == 50
             result = dict(
@@ -134,6 +135,8 @@ async def test_contract(name, monkeypatch):
             model="v1", system="rules", user="input", max_output=50, temperature=0.1
         )
     )
+    if isinstance(adapter, Chat):
+        assert "extra_body" not in call.await_args.kwargs
     assert (
         result.usage == COUNT
         and result.provider == name

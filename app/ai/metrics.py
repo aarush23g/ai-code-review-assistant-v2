@@ -13,6 +13,18 @@ def cost(price: Price | None, usage: Usage | None) -> float | None:
     ) / 1_000_000
 
 
+def reasoning_total(events: list[dict[str, Any]]) -> int | None:
+    total: int | None = None
+    for event in events:
+        if not event.get("called", True):
+            continue
+        count = (event.get("usage") or {}).get("reasoning_tokens")
+        if type(count) is not int or count < 0:
+            return None
+        total = (total or 0) + count
+    return total
+
+
 def aggregate(events: list[dict[str, Any]]) -> dict[str, Any]:
     calls = [e for e in events if e["called"]]
     currencies = {e["price"]["currency"] for e in calls if e.get("price")}
@@ -25,6 +37,7 @@ def aggregate(events: list[dict[str, Any]]) -> dict[str, Any]:
         )
         for key in ("prompt_tokens", "completion_tokens", "total_tokens")
     }
+    totals["reasoning_tokens"] = reasoning_total(calls)
     return {
         "reported_tokens": sum(
             (e.get("usage") or {}).get("total_tokens", 0) for e in calls

@@ -44,3 +44,7 @@ AI_OUTPUT_TOKENS=1500
 Optional languages is a list of language names. A rule matches any language in the selected chunks. AI_LATENCY_MS filters by operator-supplied expected_ms and excludes unknown latency. The separate timeout bounds each call. Both differ from actual measured wall time. Manual selection bypasses language and size rules but still enforces limits. Review request telemetry includes the route reason, fallback, model and provider. The evaluator's --model is applied to a copy of settings. Its --base-url applies to the OpenAI adapter only.
 
 For offline verification run `python -m pytest -q tests/test_ai.py tests/test_ai_integration.py` in the project environment. Never use a real webhook as a free test. Dry run suppresses comment writes but can still incur inference charges.
+
+## NIM chat templates
+
+Only set `enable_thinking` on a `nim` route whose model and endpoint support that template option. Use a JSON boolean. Omit it or use null to keep provider defaults. The option applies to both summary and inline requests. An HTTP 400 surfaces as `provider_bad_request` without echoing the server body. The adapter never retries by dropping an explicit setting. See [configuration and the owner's manual evidence](NVIDIA_NIM_COMPATIBILITY.md).

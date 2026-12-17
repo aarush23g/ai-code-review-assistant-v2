@@ -3,6 +3,7 @@ from math import ceil, sqrt
 from statistics import mean, median
 from typing import Any
 
+from app.ai.metrics import reasoning_total
 from evaluation.benchmark.corpus import sources
 
 
@@ -167,6 +168,7 @@ def summarize(rows: list[dict]) -> dict[str, Any]:
         )
         for k in ("prompt_tokens", "completion_tokens", "total_tokens")
     }
+    tokens["reasoning_tokens"] = reasoning_total(calls)
     currencies = {e["price"]["currency"] for e in calls if e.get("price")}
     cost = (
         sum(e["cost"] for e in calls)
@@ -200,6 +202,8 @@ def summarize(rows: list[dict]) -> dict[str, Any]:
                     "invalid_json_or_schema",
                     "invalid_fields",
                     "incomplete_response",
+                    "empty_choices",
+                    "output_token_limit",
                     "empty_response",
                     "invalid_structure",
                     "empty_summary",

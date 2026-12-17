@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Category = Literal[
     "correctness",
@@ -33,3 +33,10 @@ class Route(BaseModel):
     min_bytes: int = Field(default=0, ge=0)
     expected_ms: int | None = Field(default=None, gt=0)
     price: Price | None = None
+    enable_thinking: bool | None = Field(default=None, strict=True)
+
+    @model_validator(mode="after")
+    def validate_thinking(self) -> "Route":
+        if self.enable_thinking is not None and self.provider != "nim":
+            raise ValueError("enable_thinking requires a compatible nim route")
+        return self

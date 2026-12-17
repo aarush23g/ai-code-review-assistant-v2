@@ -197,6 +197,7 @@ def plan_run(args: argparse.Namespace, manifest: dict, inputs: dict) -> dict:
                     cache=args.cache,
                     endpoint_digest=endpoint,
                     context=route.context,
+                    enable_thinking=route.enable_thinking,
                     price=(
                         price.model_dump(mode="json", exclude={"source"})
                         if price
@@ -269,6 +270,7 @@ def isolated(config: dict, plan: dict) -> Settings:
     settings.ai_routes = [
         Route.model_validate(
             {k: config[k] for k in ("provider", "model", "price", "context")}
+            | {"enable_thinking": config.get("enable_thinking")}
         )
     ]
     settings.ai_timeout_seconds = plan["timeout"]

@@ -73,3 +73,9 @@ Set FEEDBACK_TOKEN privately to enable the local API. Use the review_id and find
 Each row snapshots the current finding metadata with UTC time. Repeating an identical finding ID on the same head refreshes metadata for subsequent feedback. A shared local token provides no per-user identity or tenant isolation. Keep the service local. Avoid source and secrets in explanations. The existing metrics database holds the new tables. No external queue or database is required.
 
 See [provider selection](LLM_PROVIDER_GUIDE.md), [prompts](PROMPT_MANAGEMENT.md), [retrieval](CONTEXT_RETRIEVAL.md), [accounting](AI_COST_TRACKING.md) and [evaluation diagnostics](EVALUATION_BASELINE_DIAGNOSTICS.md).
+
+## Optional reasoning controls
+
+Settings validates each Route before selection. Budget fitting can reduce prompt context and retains the selected route. The reviewer copies its strict optional boolean into Request. Only the NIM chat adapter translates an explicit value to the SDK template parameter. Repository text cannot supply options. Temperature, reserved output, timeout and fallback remain independent.
+
+The request hash omits null fields to preserve the previous default key. Explicit true and false produce separate local and Redis entries. Events record the setting and finish reason. The reviewer prices reported usage before validating completion, then caches only accepted structured responses without usage. Reasoning token counts are optional details within completion tokens. No reasoning text field is collected. See [NIM compatibility](NVIDIA_NIM_COMPATIBILITY.md).

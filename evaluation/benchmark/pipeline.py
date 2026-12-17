@@ -12,7 +12,7 @@ from unittest.mock import patch
 from app import worker
 from app.ai.budget import SEPARATOR
 from app.ai.providers import AIError, Request, Response
-from app.ai.validation import parse
+from app.ai.validation import ensure_complete, parse
 from app.api.routes import webhook
 from app.core.config import Settings
 from app.review import llm_reviewer, orchestrator, preview
@@ -212,8 +212,7 @@ async def review(
         nonlocal validation_ms
         if not validate and inline:
             try:
-                if response.partial:
-                    raise AIError("incomplete_response")
+                ensure_complete(response)
                 items = json.loads(response.content)["findings"]
                 if not isinstance(items, list):
                     raise ValueError
