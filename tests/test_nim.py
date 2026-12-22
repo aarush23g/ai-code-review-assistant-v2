@@ -307,6 +307,12 @@ async def test_nim_coordinates(monkeypatch, tmp_path):
     system, user = sent[1]["messages"]
     assert "RIGHT line numbers" in system["content"]
     intro, raw = user["content"].split(SEPARATOR)
+    schema = json.loads(raw)["output_schema"]
+    assert schema["properties"]["findings"]["type"] == "array"
+    assert (
+        schema["$defs"]["InlineReviewFinding"]["properties"]["line"]["type"]
+        == "integer"
+    )
     chunk = json.loads(raw)["review_chunk"]
     assert (
         intro.strip()

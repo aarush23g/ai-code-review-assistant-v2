@@ -1,5 +1,7 @@
 # Architecture
 
+For the current design, start with the [ten implementation maps](#current-implementation-maps). Earlier diagrams below document the project history.
+
 ## Original system
 
 ```mermaid
@@ -127,3 +129,210 @@ flowchart LR
 ~~~
 
 Only scoring receives labels. No provider credentials are needed for offline, baseline, mock or queue demonstrations. [Methodology](EVALUATION_METHODOLOGY.md) documents the ablation boundaries and recovery protocol.
+
+## Phase 4 evaluation path
+
+```mermaid
+flowchart LR
+  D[Frozen corpus and schema checks] --> P[Seeded plan and authorization]
+  P --> R[Frozen repository and retrieval]
+  R --> C[Production chunker and versioned prompt]
+  C --> L[Isolated provider and request meter]
+  L --> V[Structured validation]
+  V --> E[Profile evidence and duplicate filters]
+  E --> M[Case and inline scoring]
+  D -->|References only| M
+  M --> J[Sanitized atomic checkpoint]
+  J --> A[Aggregate and paired analysis]
+  A --> B[JSON CSV Markdown and local dashboard]
+```
+
+The CLI owns a fresh run directory. Process isolation keeps scoped overrides away from the API. Workers receive frozen case data and use temporary stores. See [methodology](EVALUATION_METHODOLOGY.md).
+
+## Part B production flow
+
+~~~mermaid
+flowchart TD
+    GH[GitHub] --> Proxy[HTTPS POST only]
+    Proxy --> API[FastAPI size and signature checks]
+    API --> Auth[Event installation repository and SHA checks]
+    Auth --> SQL[(PostgreSQL jobs and events)]
+    SQL --> Worker[Leased worker and grant recheck]
+    Worker --> Fetch[Installation token and SHA-bound context]
+    Fetch --> AI[Existing generation and evidence checks]
+    AI --> Guard{Complete and authorized?}
+    Guard -->|yes| Reserve[Check head and reserve publication in SQL]
+    Reserve --> Post[Recheck head before GitHub writes]
+    Guard -->|no| Metrics[Review telemetry]
+    Post --> Metrics
+    Metrics --> SQL
+    API --> Redis[(Private Redis limits and optional cache)]
+    Worker --> Redis
+    Dashboard[Private Streamlit] --> Scoped[Scoped API]
+    Scoped --> SQL
+~~~
+
+The queue persists before acknowledgment. A signed body digest identifies redelivery. Repository, PR and reviewed SHA identify publication. A reservation precedes external writes, while final metrics are written afterward. Remote writes and local transactions cannot commit atomically. Preserve reservations on failure and compare the external state before manual reconciliation. Local development retains its background task path. See [Part B](PART_B_REPORT.md).
+
+## Current implementation maps
+
+These diagrams follow the registered routes in app/main.py, review_service.py, the storage migrations and the Compose service definitions. The original diagrams above describe earlier milestones. The [evolution guide](PROJECT_EVOLUTION.md) explains the differences.
+
+### 1. System boundaries
+
+~~~mermaid
+flowchart LR
+ GitHub --> API[FastAPI]
+ API --> Queue[(SQL jobs)]
+ Queue --> Worker
+ API --> Local[BackgroundTasks]
+ Worker --> Service[ReviewService]
+ Local --> Service
+ Service --> Provider[Configured model]
+ Service --> History[(Review history)]
+ UI[Streamlit] --> API
+ API --> History
+~~~
+
+### 2. Signed webhook
+
+~~~mermaid
+flowchart TD
+ POST --> Enabled{Ingress enabled}
+ Enabled -->|No| Unavailable[503]
+ Enabled -->|Yes| Size[Bound raw body]
+ Size --> HMAC{Valid signature}
+ HMAC -->|No| Reject[401]
+ HMAC -->|Yes| Event[Validate PR and action]
+ Event --> Ignore[Ignore draft or closed]
+ Event --> Scope[Installation and repository checks]
+ Scope --> Head[Require SHA for production App]
+ Head --> Dispatch[Commit job or schedule local task]
+ Dispatch --> Ack[Accepted]
+~~~
+
+### 3. Review context
+
+~~~mermaid
+flowchart LR
+ AppJWT --> Token[Installation token]
+ Token --> PR[Fetch PR head]
+ PR --> Files[Paginate changed files]
+ Files --> Filter[Apply trusted rules and limits]
+ Filter --> Patch[Parse unified hunks]
+ Patch --> Chunks[Bound chunks]
+ PR --> Blob[Fetch file at SHA]
+ Blob --> Rank[Rank related context]
+ Rank --> Budget
+ Chunks --> Budget[Prompt budget]
+~~~
+
+### 4. Structured generation
+
+~~~mermaid
+flowchart LR
+ Context --> Prompt[Versioned prompt]
+ Prompt --> Route[Select eligible model]
+ Route --> Cache{Cache hit}
+ Cache -->|No| Call[Provider adapter]
+ Call --> Parse[Decode and check schema]
+ Cache -->|Yes| Review[Review processing]
+ Parse --> Review
+ Parse --> Error[Record failure category]
+ Error --> Summary[Summary failed]
+ Error --> Partial[Inline incomplete]
+~~~
+
+### 5. Inline evidence
+
+~~~mermaid
+flowchart TD
+ Candidate --> Line[Check file and RIGHT coordinate]
+ Line --> Match{Evidence on changed line}
+ Match -->|No| Reject[Count rejection]
+ Match -->|Yes| Policy[Severity and confidence]
+ Policy --> Dedupe[Deduplicate and cap]
+ Dedupe --> Complete{Complete and publishable}
+ Complete -->|No| Preview[Suppress writes]
+ Complete -->|Yes| Fence[Reserve review and recheck head]
+ Fence --> Comment[Commit-bound inline comment]
+~~~
+
+### 6. Worker lease
+
+~~~mermaid
+flowchart TD
+ Queued --> Claim[Atomic claim and attempt number]
+ Claim --> Check[Recheck authorization]
+ Check --> Fetch
+ Fetch --> Generate
+ Fetch -->|Transient and eligible| Delay[Backoff]
+ Delay --> Queued
+ Generate --> Publish[Conditional publication]
+ Publish --> Persist
+ Persist --> Finish[Owner and lease checked]
+ Claim --> Expired{Expired during risky stage}
+ Expired -->|Yes| Uncertain[Manual reconciliation]
+ Expired -->|No| Retry[Reclaim or exhaust attempts]
+~~~
+
+### 7. Persisted records
+
+~~~mermaid
+flowchart LR
+ Jobs[jobs] --> Events[job_events]
+ Worker --> Heartbeat[worker_health]
+ Review[review_runs] --> AI[ai_runs]
+ AI --> Findings[finding_metadata]
+ Findings --> Feedback[finding_feedback]
+ AI -->|Review identity| Guard[publications]
+~~~
+
+Arrows show application relationships. They do not imply enforced foreign keys. Reservations can exist without completed metrics.
+
+### 8. Dashboard access
+
+~~~mermaid
+flowchart TD
+ UI --> Mode{Production or API or grants or database URL}
+ Mode -->|Yes| Token[Scoped bearer and repository]
+ Token --> Grant{Active grant and repository allowed}
+ Grant -->|No| Deny[Clear review display]
+ Grant -->|Yes| Page[API totals and bounded history]
+ Mode -->|No| Choice[Local workspace]
+ Choice --> SQLite[Read-only local history]
+ Choice --> Reports[Local evaluation reports]
+~~~
+
+### 9. Evaluation
+
+~~~mermaid
+flowchart LR
+ Inputs[Frozen inputs] --> Plan[Fingerprint and limits]
+ Plan --> Gate[Mode and authorization checks]
+ Gate --> Marker[Started marker]
+ Marker --> Prediction
+ Prediction --> Save[Checkpoint and digest]
+ Save --> Score[Score eligible predictions]
+ Labels[Reference labels] --> Score
+ Score --> Export[JSON CSV Markdown]
+ Save --> Inspect[Offline compatible pair inspection]
+ Marker -->|Missing result| Unknown[Uncertain usage]
+~~~
+
+### 10. Deployment
+
+~~~mermaid
+flowchart LR
+ Edge[Optional host HTTPS proxy] --> API[Loopback API]
+ Admin[Private operator] --> Dashboard[Loopback Streamlit]
+ Dashboard --> API
+ API --> SQL[(Private PostgreSQL)]
+ Worker --> SQL
+ SQL --> Volume[Named volume]
+ API --> Redis[(Private Redis)]
+ Worker --> Redis
+ Worker --> Outbound[Approved integrations]
+~~~
+
+The proxy is optional and outside the five-service stack. Review [deployment safeguards](DEPLOYMENT.md) before enabling ingress. A fresh heartbeat measures fleet availability and cannot prove the health of each process.

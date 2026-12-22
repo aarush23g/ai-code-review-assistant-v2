@@ -2,21 +2,35 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Callable
+from functools import partial
 from hashlib import sha256
 from time import perf_counter
 from typing import Any
 
 import httpx
-from openai import APITimeoutError, BadRequestError
+from openai import (
+    APIConnectionError,
+    APITimeoutError,
+    AuthenticationError,
+    BadRequestError,
+    PermissionDeniedError,
+    RateLimitError,
+)
 
 from app.ai.budget import Budget, fit
 from app.ai.cache import ResponseCache, cache
 from app.ai.config import Route
 from app.ai.metrics import cost
 from app.ai.providers import AIError, Chat, Provider, Request, Usage, registry
-from app.ai.validation import parse
+from app.ai.validation import parse, summary_warnings
 from app.core.config import Settings, get_settings
-from app.review.prompt_builder import PROMPT_VERSION, instructions
+from app.review.prompt_builder import (
+    COMPACT_VERSION,
+    PROMPT_VERSION,
+    instructions,
+    structured_input,
+)
 from app.storage.redis_client import SharedCache
 
 
@@ -98,26 +112,40 @@ class LLMReviewer:
         user_prompt: str,
         inline: bool,
         *,
+        numbered: bool = False,
         repository: str = "",
         languages: set[str] | None = None,
         scope: str = "",
         events: list[dict[str, Any]] | None = None,
         bypass: bool = False,
+        cache_writes: list[Callable[[], None]] | None = None,
     ) -> dict[str, Any]:
         s = self.settings
         events = [] if events is None else events
+        version = s.ai_prompt_version or PROMPT_VERSION
+        numbered = numbered and inline and version == COMPACT_VERSION
+        if version in (PROMPT_VERSION, COMPACT_VERSION):
+            user_prompt = structured_input(
+                user_prompt, inline, version, numbered=numbered
+            )
         system = instructions(
-            system_prompt, languages or set(), list(s.ai_categories), s.ai_instructions
+            system_prompt,
+            languages or set(),
+            list(s.ai_categories),
+            s.ai_instructions,
+            version,
+            numbered=numbered,
         )
         try:
             choices = self.routes(system, user_prompt, languages or set())
         except AIError as exc:
             events.append(
                 dict(
+                    kind="inline" if inline else "summary",
                     called=False,
                     cache="off",
                     error=str(exc),
-                    prompt_version=PROMPT_VERSION,
+                    prompt_version=version,
                     duration_ms=0,
                 )
             )
@@ -142,7 +170,7 @@ class LLMReviewer:
                         scope,
                         route.provider,
                         req.model_dump(exclude_none=True),
-                        PROMPT_VERSION,
+                        version,
                         s.ai_cache_epoch,
                         s.openai_base_url,
                         s.nim_base_url,
@@ -162,7 +190,7 @@ class LLMReviewer:
                 model=route.model,
                 requested_model=route.model,
                 enable_thinking=req.enable_thinking,
-                prompt_version=PROMPT_VERSION,
+                prompt_version=version,
                 route=("fallback: " if index else "") + why,
                 removed=budget.removed,
                 input_bound=budget.input_bound,
@@ -171,6 +199,8 @@ class LLMReviewer:
                 cache="hit" if response else "miss" if enabled else "off",
                 price=route.price.model_dump(mode="json") if route.price else None,
             )
+            if numbered:
+                event["input_format"] = "numbered-v1"
             events.append(event)
             start = perf_counter()
             try:
@@ -197,32 +227,64 @@ class LLMReviewer:
                         // 4,
                         "output": (len(response.content.encode()) + 3) // 4,
                     }
+                event["validation"] = {}
                 value, rejected = parse(
-                    response, inline, budget.files, list(s.ai_categories)
+                    response,
+                    inline,
+                    budget.files,
+                    list(s.ai_categories),
+                    event["validation"],
+                    canonical=version == COMPACT_VERSION,
                 )
                 event["rejected"] = rejected
+                if not inline:
+                    event["consistency_warnings"] = summary_warnings(value, req.user)
                 if enabled and event["called"] and not rejected:
                     # Keep only validated output. Never store prompts, headers or extra provider fields.
                     safe = response.model_copy(
                         update={"content": value.model_dump_json(), "usage": None}
                     )
-                    await asyncio.to_thread(
+                    write = partial(
                         backend.put, key, safe, s.ai_cache_seconds, s.ai_cache_entries
                     )
+                    if cache_writes is None:
+                        await asyncio.to_thread(write)
+                    else:
+                        cache_writes.append(write)
                 return {
                     "result" if inline else "review": value,
                     "usage": event["usage"],
                     "model": response.model,
                     "provider": route.provider,
-                    "prompt_version": PROMPT_VERSION,
+                    "prompt_version": version,
                     "rejected": rejected,
                 }
             except AIError as exc:
                 event["error"] = str(exc)
             except (TimeoutError, httpx.TimeoutException, APITimeoutError):
                 event["error"] = "timeout"
-            except BadRequestError:
-                event["error"] = "provider_bad_request"
+            except (AuthenticationError, PermissionDeniedError):
+                event["error"] = "provider_authentication"
+            except (APIConnectionError, httpx.RequestError):
+                event["error"] = "provider_connection"
+            except httpx.HTTPStatusError as exc:
+                event["error"] = (
+                    "provider_authentication"
+                    if exc.response.status_code in (401, 403)
+                    else (
+                        "provider_rate_limit"
+                        if exc.response.status_code == 429
+                        else "provider_failure"
+                    )
+                )
+            except RateLimitError:
+                event["error"] = "provider_rate_limit"
+            except BadRequestError as exc:
+                event["error"] = (
+                    "unsupported_response_format"
+                    if exc.param == "response_format"
+                    else "provider_bad_request"
+                )
             except Exception:
                 event["error"] = "provider_failure"
             finally:

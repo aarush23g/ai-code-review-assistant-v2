@@ -1,7 +1,7 @@
 from typing import Any, Protocol
 
 import httpx
-from openai import AsyncOpenAI
+from openai import DEFAULT_TIMEOUT, AsyncOpenAI
 from pydantic import BaseModel, Field, model_validator
 
 from app.core.config import Settings
@@ -60,6 +60,7 @@ class Response(BaseModel):
     partial: bool = False
     finish_reason: str | None = None
     empty_choices: bool = False
+    unsupported_content: bool = False
 
 
 class Provider(Protocol):
@@ -72,11 +73,20 @@ def configured(key: str) -> bool:
 
 
 class Chat:
-    def __init__(self, name: str, key: str, url: str | None):
+    def __init__(
+        self, name: str, key: str, url: str | None, *, restrict_redirects: bool = False
+    ):
         self.name = name
         self.enabled = configured(key)
         self.client = AsyncOpenAI(
-            api_key=key or "replace_me", base_url=url or None, max_retries=0
+            api_key=key or "replace_me",
+            base_url=url or None,
+            max_retries=0,
+            http_client=(
+                httpx.AsyncClient(follow_redirects=False, timeout=DEFAULT_TIMEOUT)
+                if restrict_redirects
+                else None
+            ),
         )
 
     def available(self) -> bool:
@@ -102,10 +112,12 @@ class Chat:
         choice = result.choices[0] if result.choices else None
         # Account for returned usage before validation rejects a failed generation.
         reason = getattr(choice, "finish_reason", None)
+        content = getattr(getattr(choice, "message", None), "content", None)
         return Response(
             provider=self.name,
             model=getattr(result, "model", request.model),
-            content=(choice.message.content or "") if choice else "",
+            content=content if isinstance(content, str) else "",
+            unsupported_content=content is not None and not isinstance(content, str),
             partial=getattr(choice, "finish_reason", "stop") != "stop",
             finish_reason=reason,
             empty_choices=choice is None,
@@ -178,7 +190,12 @@ class Native:
 def registry(settings: Settings, chat: Chat) -> dict[str, Provider]:
     providers: dict[str, Provider] = {"openai": chat}
     if configured(settings.nim_api_key) and settings.nim_base_url.strip():
-        providers["nim"] = Chat("nim", settings.nim_api_key, settings.nim_base_url)
+        providers["nim"] = Chat(
+            "nim",
+            settings.nim_api_key,
+            settings.nim_base_url,
+            restrict_redirects=any(route.build_free for route in settings.ai_routes),
+        )
     if configured(settings.anthropic_api_key):
         providers["anthropic"] = Native(
             "anthropic",

@@ -64,3 +64,34 @@ def test_rollback(tmp_path):
     assert ReviewMetricsStore(target).get_summary()["total_runs"] == 0
     with pytest.raises(ValueError, match="PostgreSQL"):
         _ = Settings(app_env="production", database_url="").storage
+
+
+@pytest.mark.parametrize(
+    "engine", ["sqlite"] + (["postgres"] if os.getenv("TEST_POSTGRES") else [])
+)
+def test_partial_storage(tmp_path, engine):
+    from app.api.routes.operations import overview
+
+    target = (
+        os.environ["TEST_POSTGRES"]
+        if engine == "postgres"
+        else str(tmp_path / "partial.db")
+    )
+    store = ReviewMetricsStore(target)
+    store.record_review_run(
+        dict(
+            repository="org/partial",
+            pull_number=5,
+            status="partial",
+            reason="invalid_fields",
+            review_id="fixture",
+            ai={"failed_stage": "inline", "calls": 2},
+            findings=[],
+        )
+    )
+    (row,) = overview(store.database, "org/partial")["reviews"]
+    assert (
+        row["status"] == "partial"
+        and row["usage"]["calls"] == 2
+        and "incomplete" in row["warning"]
+    )

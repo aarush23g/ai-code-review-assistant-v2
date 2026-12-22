@@ -48,6 +48,14 @@ CREATE TABLE IF NOT EXISTS finding_feedback (
     """CREATE TABLE jobs(id TEXT PRIMARY KEY,repository TEXT NOT NULL,pr BIGINT NOT NULL,installation BIGINT NOT NULL,action TEXT NOT NULL,request_id TEXT NOT NULL,state TEXT NOT NULL,attempts INTEGER NOT NULL,max_attempts INTEGER NOT NULL,due REAL NOT NULL,updated REAL NOT NULL,error TEXT);
     CREATE INDEX jobs_due ON jobs(state,due);""",
     "CREATE TABLE worker_health(id INTEGER PRIMARY KEY,seen REAL NOT NULL);",
+    """ALTER TABLE jobs ADD COLUMN head_sha TEXT;
+    ALTER TABLE jobs ADD COLUMN owner TEXT;
+    ALTER TABLE jobs ADD COLUMN stage TEXT;
+    ALTER TABLE jobs ADD COLUMN created REAL;
+    ALTER TABLE jobs ADD COLUMN processing_ms REAL;
+    CREATE TABLE publications(review_id TEXT PRIMARY KEY,state TEXT NOT NULL,updated REAL NOT NULL);
+    CREATE TABLE job_events(job_id TEXT NOT NULL,attempt INTEGER NOT NULL,state TEXT NOT NULL,detail TEXT,created REAL NOT NULL);
+    CREATE INDEX job_history ON job_events(job_id,created);""",
 ]
 
 

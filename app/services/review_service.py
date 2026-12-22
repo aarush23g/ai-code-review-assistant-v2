@@ -2,25 +2,30 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from time import perf_counter
 from typing import Any
 
 import httpx
 
+from app.ai.providers import AIError
 from app.ai.retrieval import CONTEXT_VERSION, candidates, rank
 from app.ai.validation import duplicate
 from app.core.config import get_settings
+from app.core.logging import stage
 from app.github.client import GitHubAPIClient
 from app.github.comments import format_pr_summary_comment
+from app.review.anchored import matches_block
 from app.review.chunker import build_review_chunks
 from app.review.context import extract_context, language
 from app.review.diff_parser import filter_reviewable_files
-from app.review.line_mapper import added_rows, build_changed_line_map
+from app.review.evidence import EvidenceIndex, reject
 from app.review.llm_reviewer import LLMReviewer
 from app.review.orchestrator import choose_review_strategy
 from app.review.post_processor import normalize_pr_summary_review
 from app.review.preview import identity
 from app.review.prompt_builder import (
+    COMPACT_VERSION,
     INLINE_FINDINGS_SYSTEM_PROMPT,
     SYSTEM_PROMPT,
     build_inline_findings_prompt,
@@ -35,7 +40,28 @@ from app.storage.repository import find_existing_review_comment
 logger = logging.getLogger(__name__)
 
 
+class StaleReview(Exception):
+    pass
+
+
 class ReviewService:
+    reviewed_sha: str | None = None
+
+    async def verify_head(self, repo: str, number: int, installation: int) -> None:
+        if not self.reviewed_sha:
+            raise StaleReview()
+        owner, name = repo.split("/", 1)
+        data = await self.github_client.get_pull_request(
+            owner=owner, repo=name, pull_number=number, installation_id=installation
+        )
+        if (
+            (data.get("head") or {}).get("sha") != self.reviewed_sha
+            or data.get("number") != number
+            or data.get("draft")
+            or data.get("state") != "open"
+        ):
+            raise StaleReview()
+
     def __init__(
         self,
         github_client: GitHubAPIClient | None = None,
@@ -139,6 +165,15 @@ class ReviewService:
             installation_id=installation_id,
         )
 
+        base_repo = ((pr_data.get("base") or {}).get("repo") or {}).get("full_name")
+        if (
+            pr_data["number"] != pull_number
+            or (base_repo and base_repo.casefold() != repository_full_name.casefold())
+            or pr_data.get("draft")
+            or pr_data.get("state") != "open"
+        ):
+            raise StaleReview()
+        self.reviewed_sha = (pr_data.get("head") or {}).get("sha")
         pr_files_data = await self.github_client.get_pull_request_files(
             owner=owner,
             repo=repo,
@@ -260,6 +295,7 @@ class ReviewService:
             ),
             events=context.setdefault("ai_events", []),
             bypass=context.get("bypass_cache", False),
+            cache_writes=context.get("cache_writes"),
         )
 
     async def generate_pr_summary_review(
@@ -347,7 +383,6 @@ class ReviewService:
         )
 
         reviewable_files = pr_context.get("reviewable_files", [])
-        changed_line_map = build_changed_line_map(reviewable_files)
 
         severity_order = ["low", "medium", "high"]
         threshold = severity_order.index(
@@ -357,87 +392,150 @@ class ReviewService:
         review_id = identity(
             pr_context.get("repository"), pr["number"], pr.get("head_sha")
         )
-        evidence = {}
-        for file in reviewable_files:
-            patch = file["patch"]
-            rows = patch.split("\n")
-            for i, n in added_rows(patch).items():
-                evidence[(file["filename"], n)] = rows[i][1:]
+        patches = {file["filename"]: file["patch"] for file in reviewable_files}
+        evidence = {
+            name: EvidenceIndex.from_patch(patch) for name, patch in patches.items()
+        }
         selected_chunks = pr_context.get("review_chunks", [])[
             : settings.max_review_chunks
         ]
 
         if max_inline_comments <= 0:
             return []
-        collected: list[ReviewFinding] = []
+        collected: list[tuple[ReviewFinding, dict[str, Any]]] = []
 
-        for chunk in selected_chunks:
+        for index, chunk in enumerate(selected_chunks):
             if chunk.get("changed_lines") == []:
                 continue
             prompt = build_inline_findings_prompt(chunk, mode=mode)
-            llm_result = await self.llm_reviewer.generate_inline_findings(
-                system_prompt=INLINE_FINDINGS_SYSTEM_PROMPT,
-                user_prompt=prompt,
-                **self._options(pr_context, [chunk]),
-            )
+            options = self._options(pr_context, [chunk])
+            if os.environ.get("CODESAVER_NUMBERED_DIFF") == "1":
+                options["numbered"] = True
+            try:
+                llm_result = await self.llm_reviewer.generate_inline_findings(
+                    system_prompt=INLINE_FINDINGS_SYSTEM_PROMPT,
+                    user_prompt=prompt,
+                    **options,
+                )
+            except AIError as exc:
+                # Finish selection on earlier verified chunks without retrying this request.
+                pr_context["inline_error"] = str(exc)
+                break
+            canonical = llm_result.get("prompt_version") == COMPACT_VERSION
+            rejected = llm_result.get("rejected", [])
+            # Legacy reviews treat out-of-scope coordinates as filters.
+            if any(
+                canonical or reason not in ("invalid_line", "unknown_file")
+                for reason in rejected
+            ):
+                pr_context.setdefault("inline_error", "invalid_fields")
 
             filename = chunk["filename"]
-            valid_lines = changed_line_map.get(filename, set())
-            if "changed_lines" in chunk:
-                valid_lines = valid_lines.intersection(chunk["changed_lines"])
-            rejected = pr_context.setdefault("rejections", [])
-            for item in llm_result["result"].findings:
-                actual = evidence.get((item.filename, item.line))
-                if item.filename != filename or item.line not in valid_lines:
-                    rejected.append("outside_changed_lines")
+            source = evidence.get(filename) or EvidenceIndex.from_patch("")
+            valid_lines = source.lines.keys() & set(
+                chunk.get("changed_lines", source.lines)
+            )
+            chunk_id = identity(review_id, index)
+            for ordinal, item in enumerate(llm_result["result"].findings):
+                in_chunk = item.filename == filename and item.line in valid_lines
+                actual = source.lines.get(item.line)
+                diagnostic = source.diagnose(item, chunk_id, ordinal, in_chunk)
+                # Only the compact contract supports verified block quotes.
+                # The stored evidence and comment still target one added row.
+                block_verified = (
+                    canonical
+                    and in_chunk
+                    and diagnostic["evidence_match"] == "multiline"
+                    and matches_block(
+                        item.evidence or "",
+                        item.line,
+                        patches[filename],
+                        chunk.get("patch", ""),
+                        chunk.get("changed_lines", []),
+                    )
+                )
+                if (
+                    in_chunk
+                    and canonical
+                    and options.get("numbered")
+                    and diagnostic["evidence_match"] == "outer_whitespace"
+                    and diagnostic["matching_locations"] > 1
+                ):
+                    diagnostic.update(evidence_match="ambiguous", resolved_line=None)
+                    pr_context.setdefault("inline_error", "evidence_mismatch")
+                    reject(pr_context, diagnostic, "evidence_mismatch", "evidence")
+                    continue
+                if block_verified:
+                    diagnostic.update(
+                        evidence_match="verified_block", resolved_line=item.line
+                    )
+                if not in_chunk:
+                    if canonical:
+                        pr_context.setdefault("inline_error", "outside_changed_lines")
+                    reject(
+                        pr_context, diagnostic, "outside_changed_lines", "coordinates"
+                    )
                 elif (
                     not actual
                     or not actual.strip()
                     or (
                         item.evidence is not None
+                        and not block_verified
                         and item.evidence.strip() != actual.strip()
                     )
                 ):
-                    rejected.append("evidence_mismatch")
+                    if canonical:
+                        pr_context.setdefault("inline_error", "evidence_mismatch")
+                    reject(pr_context, diagnostic, "evidence_mismatch", "evidence")
                 elif item.confidence < min_confidence:
-                    rejected.append("below_confidence")
+                    reject(pr_context, diagnostic, "below_confidence", "threshold")
                 elif (
                     item.severity not in severity_order
                     or severity_order.index(item.severity) < threshold
                 ):
-                    rejected.append("below_severity")
+                    reject(pr_context, diagnostic, "below_severity", "threshold")
                 else:
                     collected.append(
-                        ReviewFinding(
-                            **item.model_dump(exclude={"evidence"}),
-                            review_id=review_id,
-                            finding_id=identity(
-                                review_id,
-                                item.filename,
-                                item.line,
-                                item.title.strip().casefold(),
+                        (
+                            ReviewFinding(
+                                **item.model_dump(exclude={"evidence"}),
+                                review_id=review_id,
+                                finding_id=identity(
+                                    review_id,
+                                    item.filename,
+                                    item.line,
+                                    item.title.strip().casefold(),
+                                ),
+                                start_line=item.line,
+                                end_line=item.line,
+                                evidence=actual,
+                                provider=llm_result.get("provider", "unknown"),
+                                prompt_version=llm_result.get(
+                                    "prompt_version", "legacy"
+                                ),
+                                source_model=llm_result.get("model")
+                                or settings.openai_model,
                             ),
-                            start_line=item.line,
-                            end_line=item.line,
-                            evidence=actual,
-                            provider=llm_result.get("provider", "unknown"),
-                            prompt_version=llm_result.get("prompt_version", "legacy"),
-                            source_model=llm_result.get("model")
-                            or settings.openai_model,
+                            diagnostic,
                         )
                     )
+        if not collected and "evidence_mismatch" in pr_context.get("rejections", []):
+            pr_context.setdefault("inline_error", "evidence_mismatch")
         deduped: list[ReviewFinding] = []
-        for finding in sorted(
+        for finding, diagnostic in sorted(
             collected,
-            key=lambda f: (severity_order.index(f.severity), f.confidence),
+            key=lambda pair: (
+                severity_order.index(pair[0].severity),
+                pair[0].confidence,
+            ),
             reverse=True,
         ):
             if any(
                 duplicate(finding, prior, settings.ai_similarity) for prior in deduped
             ):
-                pr_context.setdefault("rejections", []).append("duplicate")
+                reject(pr_context, diagnostic, "duplicate", "selection")
             elif len(deduped) >= max_inline_comments:
-                pr_context.setdefault("rejections", []).append("comment_limit")
+                reject(pr_context, diagnostic, "comment_limit", "selection")
             else:
                 deduped.append(finding)
         return [finding.model_dump() for finding in deduped]
@@ -471,6 +569,8 @@ class ReviewService:
             pull_number=pull_number,
         )
 
+        if self.reviewed_sha:
+            comment_body += f"\n\n<!-- reviewed-head:{self.reviewed_sha} -->"
         existing_bot_comment = find_existing_review_comment(
             [
                 c
@@ -489,6 +589,8 @@ class ReviewService:
                     "reason": "existing_review_comment_missing_id",
                 }
 
+            await self.verify_head(repository_full_name, pull_number, installation_id)
+            stage("publication")
             updated_comment = await self.github_client.update_issue_comment(
                 owner=owner,
                 repo=repo,
@@ -503,6 +605,8 @@ class ReviewService:
                 "html_url": updated_comment.get("html_url"),
             }
 
+        await self.verify_head(repository_full_name, pull_number, installation_id)
+        stage("publication")
         created_comment = await self.github_client.create_issue_comment(
             owner=owner,
             repo=repo,
@@ -540,7 +644,11 @@ class ReviewService:
             else []
         )
         seen = {
-            str(c.get("body") or "").splitlines()[0] for c in previous if c.get("body")
+            str(c.get("body") or "").splitlines()[0]
+            for c in previous
+            if c.get("body")
+            and str((c.get("performed_via_github_app") or {}).get("id"))
+            == get_settings().github_app_id
         }
         published: list[dict[str, Any]] = []
         for finding in findings:
@@ -556,23 +664,16 @@ class ReviewService:
             if marker in seen:
                 continue
             seen.add(marker)
-            body = (
-                f"{marker}\n**[{finding['severity'].upper()}] {finding['title']}**\n\n"
-                f"{finding['explanation']}\n\n"
-                f"{finding.get('suggested_improvement','')}\n\n"
-                f"_Confidence: {finding['confidence']:.2f}_"
-            )
+            comment = inline_preview(finding, marker)
+            body = comment["body"]
             if not live:
-                published.append(
-                    {
-                        "status": "dry_run",
-                        "side": "RIGHT",
-                        "body": body,
-                        "finding": finding,
-                    }
-                )
+                published.append(comment)
                 continue
             try:
+                await self.verify_head(
+                    repository_full_name, pull_number, installation_id
+                )
+                stage("publication")
                 result = await self.github_client.create_pull_request_review_comment(
                     owner=owner,
                     repo=repo,
@@ -591,13 +692,23 @@ class ReviewService:
                         "comment_id": result.get("id"),
                     }
                 )
+            except StaleReview:
+                raise
             except Exception:
-                logger.exception(
-                    "Failed to publish inline comment | repo=%s pr=%s file=%s line=%s",
-                    repository_full_name,
-                    pull_number,
-                    finding["filename"],
-                    finding["line"],
-                )
+                published.append({"status": "uncertain"})
+                break
 
         return published
+
+
+def inline_preview(
+    finding: dict[str, Any], marker: str | None = None
+) -> dict[str, Any]:
+    marker = marker or f"<!-- review:{finding['finding_id']} -->"
+    body = (
+        f"{marker}\n**[{finding['severity'].upper()}] {finding['title']}**\n\n"
+        f"{finding['explanation']}\n\n"
+        f"{finding.get('suggested_improvement','')}\n\n"
+        f"_Confidence: {finding['confidence']:.2f}_"
+    )
+    return dict(status="dry_run", side="RIGHT", body=body, finding=finding)

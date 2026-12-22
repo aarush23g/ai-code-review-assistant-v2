@@ -30,7 +30,7 @@ def generate_github_app_jwt() -> str:
 
     payload = {
         "iat": int((now - timedelta(seconds=60)).timestamp()),
-        "exp": int((now + timedelta(minutes=10)).timestamp()),
+        "exp": int((now + timedelta(minutes=8)).timestamp()),
         "iss": settings.github_app_id,
     }
 

@@ -34,9 +34,57 @@ def check_groups(items: list[tuple[str, str, str]]) -> None:
                 raise ValueError("duplicate or related examples")
 
 
+def unique(pairs: list) -> dict:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate key")
+    return result
+
+
+def validate(data: dict, label: dict) -> None:
+    patches = data.get("input_diff")
+    findings = label.get("expected_findings")
+    if (
+        not isinstance(patches, dict)
+        or not patches
+        or not isinstance(findings, list)
+        or not label.get("expected_behavior")
+    ):
+        raise ValueError("missing input or labels")
+    for path, patch in patches.items():
+        if not path or not isinstance(patch, str):
+            raise ValueError("invalid file")
+        lines = patch.splitlines()
+        if (
+            len(lines) < 2
+            or lines[0] != f"@@ -0,0 +1,{len(lines)-1} @@"
+            or not all(s.startswith("+") for s in lines[1:])
+            or not sources(data)[path].strip()
+        ):
+            raise ValueError("empty or malformed diff")
+    for r in findings:
+        if (
+            not isinstance(r, dict)
+            or not r.get("category")
+            or not isinstance(r.get("terms"), list)
+            or not r["terms"]
+            or not all(isinstance(x, str) and x.strip() for x in r["terms"])
+        ):
+            raise ValueError("invalid reference")
+        loc = r.get("expected_location")
+        if (
+            not isinstance(loc, dict)
+            or type(loc.get("line")) is not int
+            or loc.get("filename") not in patches
+        ):
+            raise ValueError("invalid location")
+
+
 def load() -> tuple[dict, dict, dict]:
     manifest, inputs, labels = (
-        json.loads((ROOT / f"{name}.json").read_text(encoding="utf8"))
+        json.loads(
+            (ROOT / f"{name}.json").read_text(encoding="utf8"), object_pairs_hook=unique
+        )
         for name in ("manifest", "inputs", "annotations")
     )
     cases = manifest["cases"]
@@ -56,6 +104,7 @@ def load() -> tuple[dict, dict, dict]:
             "supporting_context",
         }:
             raise ValueError("checksum mismatch")
+        validate(data, label)
         code = sources(data)
         for issue in label["expected_findings"]:
             loc = issue["expected_location"]

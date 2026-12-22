@@ -50,3 +50,16 @@ def test_lease(client, monkeypatch):
     final = q.claim(-1)
     assert final["attempts"] == 3 and not q.claim(1)
     assert q.status(key, "org/demo")["state"] == "failed"
+
+
+@pytest.mark.asyncio
+async def test_partial_is_terminal(client, monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "durable_queue", True)
+    key = send(client).headers["X-Job-ID"]
+    queue = Queue(settings.storage)
+    task = AsyncMock(return_value="partial")
+    monkeypatch.setattr(worker, "process_background_review", task)
+    assert await worker.once(queue)
+    assert queue.status(key, "org/demo")["state"] == "partial"
+    assert not await worker.once(queue) and task.await_count == 1

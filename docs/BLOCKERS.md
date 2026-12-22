@@ -71,3 +71,61 @@ The first implementation mypy check flagged `app/ai/metrics.py` at sum(counts) w
 Live checks remain outside authorization. No inference attempts or retries by Codex. The owner's manual experiment is separate from engineering retries and Phase 4 validation.
 
 Correction 1 passed mypy across 89 files. Both full suites passed. No unresolved local engineering error.
+
+## Maintenance | NVIDIA Build zero-budget evaluation
+
+The initial focused suite had one new fixture mismatch in tests/test_build_budget.py. The existing serialized price includes effective=null. Correction 1 checks the full price including that field. All 41 focused tests passed. No genuine inference attempted. Account entitlement and remaining quota are external prerequisites for any future live use.
+
+Mypy inferred a shared collection type for heterogeneous report values and rejected append on limitations. Correction 1 declares the report dictionary consistently with the export signature.
+
+Correction 1 passed mypy across 90 files. All 19 new cases passed again. No outstanding local blocker.
+
+## Maintenance | Live review diagnostics
+
+The baseline passed. The first focused run had two failures from one test fixture assumption. The second hunk was larger than the configured first-hunk chunk limit, so the expected pair of rows split in both LF and CRLF cases. Correction 1 lengthened the first hunk heading with a standard section label so both intended rows fit. The original coordinate assertions passed in both cases, 38 focused tests passed. No further retry required. The historical rejected quotes are unavailable. Further live verification is reserved for the owner.
+
+## Maintenance | NVIDIA structured output
+
+The original live summary response is unavailable. The local baseline passed. The first new focused run exposed two test issues. Windows could not set PYTEST_CURRENT_TEST for two oversized parameter names (32767-character environment value limit). Correction 1 assigned short IDs while retaining both complete payloads. The NaN fixture expected a JSON character offset even though parse_constant provides none. Correction 1 distinguishes invalid_constant and asserts failed parsing while retaining position checks for JSONDecodeError. The focused rerun passed 52 cases. No recovery calls or live retries.
+
+Mypy inferred the common metaclass for conditional Pydantic model references in validation.py and prompt_builder.py. Correction 1 selects the field dictionaries and generated schemas directly so their types are explicit.
+
+Correction 1 passed mypy on 94 files. A final read-only verification helper initially had an indentation error before execution. Correction 1 moved the assertions inside the per-preview loop. Startup, health, readiness, checksums and SQLite comparisons passed. No open local engineering failure.
+
+## Maintenance | Experiment 3 inline contract
+
+The baseline app started, but the first loopback probe failed during Windows SSL initialization because the helper cleared the process environment too broadly. Correction 1 restricts isolation to caching test settings, then restores the Windows environment. Health, readiness, root and OpenAPI returned 200. A tool helper was initially unavailable while the baseline ran, so it was initialized independently. One edit helper used an escaped newline instead of the actual comment-body boundary. Correction 1 used the inspected source anchor and continued only the remaining edits.
+
+The first focused fixtures detected four fields unexpectedly defaulting to empty strings when combining a reused annotated string alias with a subclass field constraint. Correction 1 explicitly requires these strings with direct Field constraints. All nine fields are now verified required. The oversized fixture count was corrected from ten assumed fields to the actual model field count per candidate. The later-chunk fixture had no source for its second file, so file selection correctly skipped it. Correction 1 supplied a matching fixture source and patch. All 40 focused tests passed after these corrections.
+
+## Part A verification
+
+Sandbox Docker probe denied access to docker_engine. Use the approved host runner for disposable loopback services (correction 1).
+Docker correction 1 passed 207 tests. Two additional pytest cache permission warnings came from using the sandbox override under the desktop account. Use pytest.ini for that account on final verification. Sandbox uv.exe execution denied. Correction 1 uses the host for the read-only dependency check.
+Dependency check correction 1 passed on 160 packages.
+Initial benchmark lint found I001, unused imports, E721 and UP038. Correction 1 sorts imports, removes unused imports and uses strict identity comparisons and union syntax.
+Benchmark lint correction 1 passed. Windows process pool could not resolve worker_case in package __main__ (BrokenProcessPool). Correction 1 moves its entry point into the importable pipeline module. Mypy inferred object for the conditional context manager. Correction 1 uses ExitStack. The original 55 focused tests passed.
+Process pool correction 1 passed two paired cases on Windows. ExitStack passed mypy across 102 files. New dashboard and test code initially had E701 one-line blocks, expanded by format.cmd for correction 1. AppTest indexed the case or run selector instead of Configuration (improved is not in list). Correction 1 selects widgets by label including the failed metric.
+Selector and formatting corrections passed. Twelve new tests passed with two upstream warnings. No open local blocker at focused verification.
+Full runs had one common failure in test_benchmark_dashboard (211 offline and 218 service passed). The incomplete partA-probe notice displaced the selected mock warning. Correction 1 places the global incomplete-run inventory in a sidebar info panel. Retain the interrupted plan and all original assertions.
+Dashboard correction 1 verified by the original test and new sidebar assertion. Final suites passed 212 offline and 219 service-enabled, each with 16 upstream warnings. No open Part A implementation blocker. Live data, authorization, independent review and visual inspection remain external.
+
+## Part B
+
+First uv dependency check command wrapper used an uninitialized prefix. Correction 1 invokes installed uv directly.
+Correction 1 passed, 160 compatible packages. Docker image inspection found no tagged python:3.11-slim. BuildKit has local cache, use the existing wheel mount.
+A post-edit test lookup used the wrong module (IndexError). Use repository symbol search for correction 1. Preserve legacy headless synchronous publication updates while fencing SHA-bound and durable events.
+Test lookup correction 1 found test_ai_integration. Metrics edit stopped at an incomplete import anchor. Correction 1 matches the existing middleware class import and applies remaining edits.
+Middleware import corrected and 52 focused tests passed. The sandbox glob found no results in the restricted desktop rehearsal directory (StopIteration). Correction 1 reads only the generated non-sensitive JSON using the desktop identity.
+Desktop JSON read passed. Focused run 34 passed with one new SHA test failure. The mock transport required literal head even when a 40-character head was supplied. Correction 1 verifies the exact current fixture head while preserving the old default and base checks.
+Mypy initially inferred overly narrow dictionaries in worker and rehearsal, and nullable feedback. Correction 1 explicitly types mixed records and checks feedback presence before indexing.
+
+SHA and typing correction 1 passed (41 focused, 107 typed). Synthetic full suite discovery hit PermissionError in private desktop snapshots/rehearsal-56b6221948d743a1805c76c3a34b3263. Correction 1 excludes snapshots from pytest discovery, retaining all test sources and restrictive backup permissions.
+
+Discovery correction 1 passed. Both the benchmark-override and default offline runs passed 227 tests, with 235 including services. Production override validation passed on the host without the sandbox Docker configuration warning. No remaining local Part B blocker. External checks remain open.
+
+## Part C
+
+The original focused and typing command handles expired on session continuation. The pytest cache identifies test_local_history. Inspection found that the new synthetic fixture passed AI telemetry without the required findings list. Correction 1 supplies the intended empty list. The first reference search used a Windows path wildcard rejected by rg. Correction 1 uses a directory and a Python glob filter.
+Correction 1 passed with 53 focused tests. Directory search confirmed no direct references for the legacy metrics route. Black and mypy passed. Ruff B007 misidentified the loop variable consumed by the mocked HTTP closure. Correction 1 explicitly assigns the simulated response code in the loop.
+Ruff correction 1 passed, plus 232 offline and 240 service tests. The independent temporary tree passed 232 tests with an extra cache_dir warning caused by intentionally disabling cacheprovider. Collection reproduced the warning. No unresolved local Part C blocker.

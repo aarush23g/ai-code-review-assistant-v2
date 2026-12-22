@@ -263,7 +263,9 @@ async def evaluate_snippet(
 
     result["duration_ms"] = round((time.perf_counter() - started) * 1000, 3)
     result["status"] = (
-        "failed" if "error" in summary_out or "error" in inline_out else "completed"
+        "failed"
+        if "error" in summary_out
+        else "partial" if "error" in inline_out else "completed"
     )
     result["summary"] = summary_out
     result["inline"] = inline_out
@@ -341,6 +343,7 @@ async def run_evaluation(
         },
         "results": results,
         "failed_cases": sum(row["status"] == "failed" for row in results),
+        "partial_cases": sum(row["status"] == "partial" for row in results),
     }
 
     # Save results

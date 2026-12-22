@@ -3,11 +3,19 @@ x-backend: &backend
     context: .
     target: api
   restart: unless-stopped
+  init: true
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 768m
+  cpus: 1.5
+  logging: &logs
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
   env_file:
-    - path: .env
+    - path: ${BACKEND_ENV_FILE:-.env}
       required: false
   environment:
     APP_ENV: production
+    DURABLE_QUEUE: "true"
     DATABASE_URL: postgresql://review:${POSTGRES_PASSWORD:?Set a random hex POSTGRES_PASSWORD}@postgres/reviews
     REDIS_URL: redis://redis:6379/0
     SHARED_CACHE: "true"
@@ -20,6 +28,8 @@ x-backend: &backend
 services:
   postgres:
     image: postgres:16-alpine
+    mem_limit: 768m
+    logging: *logs
     environment:
       POSTGRES_USER: review
       POSTGRES_DB: reviews
@@ -33,6 +43,8 @@ services:
     restart: unless-stopped
   redis:
     image: redis:8-alpine
+    mem_limit: 320m
+    logging: *logs
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "192mb", "--maxmemory-policy", "noeviction"]
     tmpfs: [/data]
     healthcheck:
@@ -51,7 +63,19 @@ services:
     <<: *backend
     command: ["python", "-m", "app.worker"]
     stop_grace_period: 6m
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.worker_health"]
+      interval: 12s
+      timeout: 8s
+      retries: 5
   dashboard:
+    restart: unless-stopped
+    logging: *logs
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+      interval: 5s
+      retries: 15
     build:
       context: .
       target: dashboard

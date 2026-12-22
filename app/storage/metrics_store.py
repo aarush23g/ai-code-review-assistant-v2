@@ -113,6 +113,9 @@ class ReviewMetricsStore:
                 "SELECT COALESCE(SUM(inline_comment_count), 0) AS value FROM review_runs"
             ).fetchone()["value"]
 
+            partial_runs = conn.execute(
+                "SELECT COUNT(*) AS count FROM review_runs WHERE status = 'partial'"
+            ).fetchone()["count"]
             skipped_runs = conn.execute(
                 "SELECT COUNT(*) AS count FROM review_runs WHERE status = 'skipped'"
             ).fetchone()["count"]
@@ -123,4 +126,5 @@ class ReviewMetricsStore:
             "avg_latency_ms": round(float(avg_latency), 2),
             "total_inline_comments": total_inline_comments,
             "skipped_runs": skipped_runs,
+            "partial_runs": partial_runs,
         }

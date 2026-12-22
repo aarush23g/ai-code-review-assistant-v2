@@ -5,13 +5,13 @@ A Streamlit dashboard for monitoring review operations, token usage,
 review quality, and model performance.
 
 Usage:
-    streamlit run dashboard/app.py
+    streamlit run dashboard/dashboard_app.py
 """
 
 import sys
 from pathlib import Path
 
-# Fix name collision: Streamlit adds dashboard/ to sys.path, causing import app to conflict with dashboard/app.py
+# Fix name collision: Streamlit adds dashboard/ to sys.path, causing import app to conflict with dashboard/dashboard_app.py
 dashboard_path = Path(__file__).parent.resolve()
 sys.path = [p for p in sys.path if Path(p).resolve() != dashboard_path]
 
@@ -33,44 +33,10 @@ from evaluation.metrics import load_metrics_file  # noqa: E402
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="AI Code Review Dashboard",
-    page_icon="🔍",
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-# ---------------------------------------------------------------------------
-# Theme / CSS
-# ---------------------------------------------------------------------------
-st.markdown(
-    """
-    <style>
-    .metric-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        padding: 1.2rem;
-        border-radius: 12px;
-        color: white;
-        text-align: center;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-    .metric-card h3 { margin: 0; font-size: 2rem; }
-    .metric-card p { margin: 0; opacity: 0.85; font-size: 0.9rem; }
-    .metric-green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
-    .metric-blue { background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%); }
-    .metric-orange { background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%); }
-    .metric-purple { background: linear-gradient(135deg, #834d9b 0%, #d04ed6 100%); }
-    .stTabs [data-baseweb="tab-list"] { gap: 8px; }
-    .stTabs [data-baseweb="tab"] {
-        padding: 10px 20px;
-        border-radius: 8px 8px 0 0;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-# ---------------------------------------------------------------------------
-# Data loading
-# ---------------------------------------------------------------------------
+st.sidebar.title("CodeSaver AI")
 settings = get_settings()
 if (
     settings.production
@@ -98,16 +64,41 @@ DB_PATH = Path(__file__).parent.parent / settings.review_metrics_db_path
 EVAL_RESULTS_DIR = Path(__file__).parent.parent / "evaluation" / "results"
 
 
-@st.cache_data(ttl=30)
 def load_review_data() -> list[dict]:
-    """Load all review runs from SQLite."""
-    if not DB_PATH.exists():
+    if not DB_PATH.is_file():
         return []
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    rows = conn.execute("SELECT * FROM review_runs ORDER BY id DESC").fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    from contextlib import closing
+
+    from app.api.routes.operations import project_telemetry
+
+    with closing(
+        sqlite3.connect(DB_PATH.resolve().as_uri() + "?mode=ro", uri=True)
+    ) as db:
+        db.row_factory = sqlite3.Row
+        tables = {
+            r[0]
+            for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        if "review_runs" not in tables:
+            return []
+        join = " LEFT JOIN ai_runs a ON r.id=a.run_id" if "ai_runs" in tables else ""
+        fields = ",a.telemetry" if join else ""
+        runs = [
+            dict(r)
+            for r in db.execute(
+                "SELECT r.*"
+                + fields
+                + " FROM review_runs r"
+                + join
+                + " ORDER BY r.id DESC"
+            )
+        ]
+        for run in runs:
+            if run.get("telemetry"):
+                project_telemetry(run)
+            else:
+                run.pop("telemetry", None)
+        return runs
 
 
 @st.cache_data(ttl=60)
@@ -132,290 +123,114 @@ def load_eval_metrics() -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Sidebar
-# ---------------------------------------------------------------------------
-st.sidebar.title("🔍 AI Code Review")
-st.sidebar.markdown("**Metrics Dashboard**")
-st.sidebar.markdown("---")
+def local_reviews(rows: list[dict]) -> None:
+    from collections import Counter
+    from statistics import mean
 
-reviews = load_review_data()
-eval_metrics = load_eval_metrics()
+    from dashboard.operations import breakdown, cards, render, total
 
-if reviews:
-    st.sidebar.metric("Total Reviews", len(reviews))
-    completed = sum(1 for r in reviews if r.get("status") == "completed")
-    st.sidebar.metric("Completed", completed)
-else:
-    st.sidebar.info("No review data yet. Run some reviews first!")
-
-st.sidebar.markdown("---")
-st.sidebar.caption("Dashboard refreshes every 30s")
-
-# ---------------------------------------------------------------------------
-# Main content — tabs
-# ---------------------------------------------------------------------------
-st.title("📊 AI Code Review Assistant — Dashboard")
-
-tab1, tab2, tab3, tab4 = st.tabs(
-    [
-        "🔄 Review Operations",
-        "💰 Token Usage & Cost",
-        "✅ Review Quality",
-        "🤖 Model Performance",
-    ]
-)
-
-# =========================================================================
-# Tab 1: Review Operations
-# =========================================================================
-with tab1:
-    st.header("Review Operations")
-
-    if not reviews:
-        st.info(
-            "No review data available. Reviews are recorded when the webhook "
-            "processes pull requests. Start the server and trigger a PR review!"
-        )
-    else:
-        # KPI cards
-        total = len(reviews)
-        completed = sum(1 for r in reviews if r.get("status") == "completed")
-        skipped = sum(1 for r in reviews if r.get("status") == "skipped")
-        failed = total - completed - skipped
-        avg_lat = sum(r.get("duration_ms", 0) or 0 for r in reviews) / max(total, 1)
-
-        c1, c2, c3, c4 = st.columns(4)
-        c1.markdown(
-            f'<div class="metric-card"><h3>{total}</h3><p>Total Reviews</p></div>',
-            unsafe_allow_html=True,
-        )
-        c2.markdown(
-            f'<div class="metric-card metric-green"><h3>{completed}</h3><p>Completed</p></div>',
-            unsafe_allow_html=True,
-        )
-        c3.markdown(
-            f'<div class="metric-card metric-orange"><h3>{skipped}</h3><p>Skipped</p></div>',
-            unsafe_allow_html=True,
-        )
-        c4.markdown(
-            f'<div class="metric-card metric-blue"><h3>{avg_lat:,.0f}ms</h3><p>Avg Latency</p></div>',
-            unsafe_allow_html=True,
-        )
-
-        st.markdown("---")
-
-        # Reviews by status
-        col1, col2 = st.columns(2)
-        with col1:
-            st.subheader("Reviews by Status")
-            status_counts: dict[str, int] = {}
-            for r in reviews:
-                s = r.get("status", "unknown")
-                status_counts[s] = status_counts.get(s, 0) + 1
-            st.bar_chart(status_counts)
-
-        with col2:
-            st.subheader("Reviews by Mode")
-            mode_counts: dict[str, int] = {}
-            for r in reviews:
-                m = r.get("mode", "unknown")
-                if m:
-                    mode_counts[m] = mode_counts.get(m, 0) + 1
-            if mode_counts:
-                st.bar_chart(mode_counts)
-            else:
-                st.info("No mode data available")
-
-        # Reviews over time
-        st.subheader("Reviews Over Time")
-        dates: dict[str, int] = {}
-        for r in reviews:
-            d = (r.get("created_at") or "")[:10]
-            if d:
-                dates[d] = dates.get(d, 0) + 1
-        if dates:
-            sorted_dates = dict(sorted(dates.items()))
-            st.line_chart(sorted_dates)
-
-        # Recent reviews table
-        st.subheader("Recent Reviews")
-        table_data = []
-        for r in reviews[:15]:
-            table_data.append(
-                {
-                    "Repository": r.get("repository", "—"),
-                    "PR #": r.get("pull_number", "—"),
-                    "Status": r.get("status", "—"),
-                    "Mode": r.get("mode", "—"),
-                    "Latency (ms)": f"{r.get('duration_ms', 0) or 0:,.0f}",
-                    "Tokens": f"{r.get('total_tokens', 0) or 0:,}",
-                    "Comments": r.get("inline_comment_count", 0),
-                    "Date": (r.get("created_at") or "")[:19],
-                }
+    st.title("Review history")
+    st.caption("Local SQLite · read only")
+    repo = st.sidebar.selectbox(
+        "Repository",
+        ["", *sorted({r["repository"] for r in rows})],
+        format_func=lambda x: x or "All local repositories",
+    )
+    rows = [r for r in rows if not repo or r["repository"] == repo]
+    outcomes = []
+    for status in sorted({r["status"] for r in rows}):
+        group = [r for r in rows if r["status"] == status]
+        outcomes.append(
+            dict(
+                status=status,
+                total=len(group),
+                issues=total(group, "summary_issue_count"),
+                findings=total(group, "inline_finding_count"),
+                usage_known=sum(r.get("total_tokens") is not None for r in group),
             )
-        st.dataframe(table_data, use_container_width=True)
-
-# =========================================================================
-# Tab 2: Token Usage & Cost
-# =========================================================================
-with tab2:
-    st.header("Token Usage & Cost Analysis")
-
-    if not reviews:
-        st.info("No review data available yet.")
-    else:
-        total_prompt = sum(r.get("prompt_tokens", 0) or 0 for r in reviews)
-        total_completion = sum(r.get("completion_tokens", 0) or 0 for r in reviews)
-        total_tokens = total_prompt + total_completion
-        n = len(reviews)
-
-        # Cost estimation (configurable)
-        st.sidebar.markdown("### 💰 Cost Settings")
-        cost_input = st.sidebar.number_input(
-            "Cost per 1K input tokens ($)", value=0.0004, format="%.4f"
         )
-        cost_output = st.sidebar.number_input(
-            "Cost per 1K output tokens ($)", value=0.0016, format="%.4f"
+    latencies = [r["duration_ms"] for r in rows if r.get("duration_ms") is not None]
+    tokens = [r["total_tokens"] for r in rows if r.get("total_tokens") is not None]
+    render(
+        dict(
+            reviews=rows,
+            outcomes=outcomes,
+            summary=dict(
+                reviews=len(rows),
+                tokens=sum(tokens) if tokens else None,
+                latency_ms=mean(latencies) if latencies else None,
+            ),
+        ),
+        local=True,
+    )
+    if not rows:
+        return
+    with st.expander("Review quality and activity"):
+        cards(
+            Issues=total(rows, "summary_issue_count"),
+            Findings=total(rows, "inline_finding_count"),
+            Comments=total(rows, "inline_comment_count"),
         )
-
-        est_cost = (total_prompt / 1000 * cost_input) + (
-            total_completion / 1000 * cost_output
-        )
-        cost_per_review = est_cost / max(n, 1)
-
-        c1, c2, c3, c4 = st.columns(4)
-        c1.markdown(
-            f'<div class="metric-card metric-blue"><h3>{total_tokens:,}</h3><p>Total Tokens</p></div>',
-            unsafe_allow_html=True,
-        )
-        c2.markdown(
-            f'<div class="metric-card metric-purple"><h3>{total_prompt:,}</h3><p>Prompt Tokens</p></div>',
-            unsafe_allow_html=True,
-        )
-        c3.markdown(
-            f'<div class="metric-card metric-green"><h3>{total_completion:,}</h3><p>Completion Tokens</p></div>',
-            unsafe_allow_html=True,
-        )
-        c4.markdown(
-            f'<div class="metric-card metric-orange"><h3>${est_cost:.4f}</h3><p>Est. Total Cost</p></div>',
-            unsafe_allow_html=True,
-        )
-
-        st.markdown("---")
-
-        col1, col2 = st.columns(2)
-        with col1:
-            st.subheader("Token Distribution")
-            st.bar_chart({"Prompt": total_prompt, "Completion": total_completion})
-
-        with col2:
-            st.subheader("Avg Tokens per Review")
-            st.metric("Prompt", f"{total_prompt / max(n, 1):,.0f}")
-            st.metric("Completion", f"{total_completion / max(n, 1):,.0f}")
-            st.metric("Cost/Review", f"${cost_per_review:.6f}")
-
-        # Token usage by repo
-        st.subheader("Token Usage by Repository")
-        repo_tokens: dict[str, int] = {}
-        for r in reviews:
-            repo = r.get("repository", "unknown")
-            repo_tokens[repo] = repo_tokens.get(repo, 0) + (
-                r.get("total_tokens", 0) or 0
-            )
-        if repo_tokens:
-            st.bar_chart(repo_tokens)
-
-        # Token trend over time
-        st.subheader("Cumulative Token Usage Over Time")
-        token_by_date: dict[str, int] = {}
-        for r in sorted(reviews, key=lambda x: x.get("created_at", "")):
-            d = (r.get("created_at") or "")[:10]
-            if d:
-                token_by_date[d] = token_by_date.get(d, 0) + (
-                    r.get("total_tokens", 0) or 0
-                )
-        if token_by_date:
-            cumulative = {}
-            total = 0
-            for date, tokens in sorted(token_by_date.items()):
-                total += tokens
-                cumulative[date] = total
-            st.line_chart(cumulative)
-
-# =========================================================================
-# Tab 3: Review Quality
-# =========================================================================
-with tab3:
-    st.header("Review Quality Metrics")
-
-    if not reviews:
-        st.info("No review data available yet.")
-    else:
-        total_issues = sum(r.get("summary_issue_count", 0) or 0 for r in reviews)
-        total_findings = sum(r.get("inline_finding_count", 0) or 0 for r in reviews)
-        total_comments = sum(r.get("inline_comment_count", 0) or 0 for r in reviews)
-        funnel_rate = total_comments / max(total_findings, 1) * 100
-
-        c1, c2, c3, c4 = st.columns(4)
-        c1.markdown(
-            f'<div class="metric-card"><h3>{total_issues}</h3><p>Issues Found</p></div>',
-            unsafe_allow_html=True,
-        )
-        c2.markdown(
-            f'<div class="metric-card metric-green"><h3>{total_findings}</h3><p>Inline Findings</p></div>',
-            unsafe_allow_html=True,
-        )
-        c3.markdown(
-            f'<div class="metric-card metric-blue"><h3>{total_comments}</h3><p>Comments Posted</p></div>',
-            unsafe_allow_html=True,
-        )
-        c4.markdown(
-            f'<div class="metric-card metric-orange"><h3>{funnel_rate:.0f}%</h3><p>Post Rate</p></div>',
-            unsafe_allow_html=True,
-        )
-
-        st.markdown("---")
-
-        col1, col2 = st.columns(2)
-        with col1:
-            st.subheader("Findings → Comments Funnel")
-            st.bar_chart(
-                {
-                    "Findings Generated": total_findings,
-                    "Comments Posted": total_comments,
-                }
-            )
-
-        with col2:
-            st.subheader("Issues by Repository")
-            repo_issues: dict[str, int] = {}
-            for r in reviews:
-                repo = r.get("repository", "unknown")
-                repo_issues[repo] = repo_issues.get(repo, 0) + (
-                    r.get("summary_issue_count", 0) or 0
-                )
-            if repo_issues:
-                st.bar_chart(repo_issues)
-
-        # Latency distribution
-        st.subheader("Latency Distribution")
-        latencies = [
-            r.get("duration_ms", 0) or 0 for r in reviews if r.get("duration_ms")
-        ]
+        breakdown(Counter(r["mode"] for r in rows if r.get("mode")), "Review modes")
         if latencies:
-            st.bar_chart({"Latency (ms)": latencies})
-            st.caption(
-                f"Min: {min(latencies):,.0f}ms | "
-                f"Avg: {sum(latencies)/len(latencies):,.0f}ms | "
-                f"Max: {max(latencies):,.0f}ms"
+            st.caption("Processing duration in milliseconds")
+            st.bar_chart({"Latency": latencies})
+        totals = []
+        for name in sorted({r["repository"] for r in rows}):
+            subset = [r for r in rows if r["repository"] == name]
+            totals.append(
+                dict(
+                    repository=name,
+                    issues=total(subset, "summary_issue_count"),
+                    tokens=total(subset, "total_tokens"),
+                )
             )
+        st.dataframe(totals, use_container_width=True, hide_index=True)
+        by_day: Counter = Counter()
+        for r in rows:
+            if r.get("total_tokens") is not None and r.get("created_at"):
+                by_day[r["created_at"][:10]] += r["total_tokens"]
+        if by_day:
+            import pandas as pd
 
-# =========================================================================
-# Tab 4: Model Performance (from evaluation data)
-# =========================================================================
-with tab4:
-    st.header("Model Performance — Evaluation Benchmark")
+            st.line_chart(
+                pd.Series(
+                    dict(sorted(by_day.items())), name="Cumulative reported tokens"
+                ).cumsum()
+            )
+    with st.expander("What-if pricing calculator"):
+        st.caption(
+            "Hypothetical USD per thousand tokens. Independent of configured rates and billing."
+        )
+        a = st.number_input("Input rate", min_value=0.0, value=0.0004, format="%.4f")
+        b = st.number_input(
+            "Completion rate", min_value=0.0, value=0.0016, format="%.4f"
+        )
+        x, y = total(rows, "prompt_tokens"), total(rows, "completion_tokens")
+        if x is None or y is None:
+            st.info("Unavailable until every selected review has both token counts.")
+        else:
+            cost = (x * a + y * b) / 1000
+            cards(
+                Input=x,
+                Completion=y,
+                Estimated_USD=f"{cost:.6f}",
+                Mean_USD=f"{cost/len(rows):.6f}",
+            )
+            st.bar_chart({"Input": [x], "Completion": [y]})
+            cards(Mean_input=x / len(rows), Mean_completion=y / len(rows))
 
+
+try:
+    local_reviews(load_review_data())
+except (sqlite3.Error, ValueError, KeyError, AttributeError, TypeError):
+    st.warning("Local history is unavailable. Check the SQLite path and schema.")
+with st.expander("Historical model performance"):
+    try:
+        eval_metrics = load_eval_metrics()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        st.warning("Historical metrics could not be read.")
+        eval_metrics = []
     valid = [m for m in eval_metrics if m.get("scored_cases", 1) > 0]
     if not valid:
         st.info(
@@ -452,7 +267,8 @@ with tab4:
         # Per-model details
         for m in valid:
             model_name = m.get("model", "unknown")
-            with st.expander(f"📋 {model_name} — Detailed Breakdown"):
+            with st.container():
+                st.text(str(model_name))
                 col1, col2 = st.columns(2)
 
                 with col1:
@@ -511,11 +327,3 @@ with tab4:
                     st.dataframe(matrix_data, use_container_width=True)
 
 # ---------------------------------------------------------------------------
-# Footer
-# ---------------------------------------------------------------------------
-st.markdown("---")
-st.caption(
-    "AI Code Review Assistant Dashboard • "
-    f"Data from `{DB_PATH}` • "
-    f"Evaluation results from `{EVAL_RESULTS_DIR}`"
-)

@@ -1,6 +1,7 @@
 """Single-process CLI harness. Never install the scoped overrides in the API."""
 
 import json
+import os
 import subprocess
 import sys
 from contextlib import ExitStack
@@ -12,7 +13,8 @@ from unittest.mock import patch
 from app import worker
 from app.ai.budget import SEPARATOR
 from app.ai.providers import AIError, Request, Response
-from app.ai.validation import ensure_complete, parse
+from app.ai.structured import decode_object, fail
+from app.ai.validation import parse
 from app.api.routes import webhook
 from app.core.config import Settings
 from app.review import llm_reviewer, orchestrator, preview
@@ -75,7 +77,12 @@ class FixtureProvider:
         if "review_chunk" in payload:
             chunk = payload["review_chunk"]
             findings = []
-            for n, line in enumerate(chunk["patch"].splitlines()[1:], 1):
+            additions = (
+                [(r["line"], "+" + r["text"]) for r in chunk["rows"] if "line" in r]
+                if "rows" in chunk
+                else list(enumerate(chunk["patch"].splitlines()[1:], 1))
+            )
+            for n, line in additions:
                 if "/ len(" in line:
                     item = dict(
                         filename=chunk["filename"],
@@ -117,7 +124,16 @@ class Meter:
 def diagnostic(p: dict) -> dict:
     return {
         key: p.get(key)
-        for key in ("filename", "line", "category", "title", "explanation", "evidence")
+        for key in (
+            "filename",
+            "line",
+            "category",
+            "title",
+            "explanation",
+            "evidence",
+            "confidence",
+            "severity",
+        )
     }
 
 
@@ -176,6 +192,14 @@ class InstrumentedReview(review_service.ReviewService):
         self.retrieval_ms = elapsed(start)
         return self.ctx
 
+    async def generate_pr_summary_review(
+        self, pr_context: dict[str, Any]
+    ) -> dict[str, Any]:
+        result = await super().generate_pr_summary_review(pr_context)
+        if result.get("status") == "completed" and result.get("review"):
+            self.issues = result["review"]["top_issues"]
+        return result
+
     async def generate_inline_review_findings(
         self, pr_context: dict[str, Any]
     ) -> list[dict[str, Any]]:
@@ -207,13 +231,27 @@ async def review(
     validation_ms = 0.0
 
     def decode(
-        response: Response, inline: bool, files: set[str], categories: list[str]
+        response: Response,
+        inline: bool,
+        files: set[str],
+        categories: list[str],
+        diagnostics: dict[str, Any],
+        *,
+        canonical: bool = False,
     ) -> tuple[Any, list[str]]:
         nonlocal validation_ms
         if not validate and inline:
+            if config.get("id") == "baseline":
+                # Retain the same required fields and semantic validation. Only
+                # downstream selection and evidence filters are ablated.
+                parsed, rejected = parse(
+                    response, True, files, categories, diagnostics, canonical=canonical
+                )
+                raw.extend(diagnostic(item.model_dump()) for item in parsed.findings)
+                return InlineReviewResult(findings=[]), rejected
+            diagnostics["schema_unchecked"] = True
             try:
-                ensure_complete(response)
-                items = json.loads(response.content)["findings"]
+                items = decode_object(response, diagnostics)["findings"]
                 if not isinstance(items, list):
                     raise ValueError
                 for p in items:
@@ -232,15 +270,32 @@ async def review(
                         raise ValueError
                     raw.append(diagnostic(p))
             except (TypeError, KeyError, ValueError):
-                raise AIError("invalid_structure") from None
+                fail(
+                    diagnostics,
+                    "invalid_structure",
+                    "schema",
+                    "invalid_field_type",
+                    ("findings",),
+                )
             return InlineReviewResult(findings=[]), []
         start = perf_counter()
         try:
-            return parse(response, inline, files, categories)
+            return parse(
+                response, inline, files, categories, diagnostics, canonical=canonical
+            )
         finally:
             validation_ms += elapsed(start)
 
     with ExitStack() as stack:
+        if "representation" in config:
+            stack.enter_context(
+                patch.dict(
+                    os.environ,
+                    CODESAVER_NUMBERED_DIFF=(
+                        "1" if config["representation"] == "numbered-v1" else "0"
+                    ),
+                )
+            )
         for module in (worker, webhook, preview, review_service, orchestrator):
             stack.enter_context(patch.object(module, "get_settings", lambda: settings))
         stack.enter_context(patch.object(llm_reviewer, "parse", decode))
@@ -300,16 +355,23 @@ async def review(
     for event in events:
         if event.get("price"):
             event["price"].pop("source", None)
+    if outcome == "completed" and not hasattr(service, "issues"):
+        outcome = "failed"
     success = outcome == "completed"
     result = dict(
         status=(
-            "success" if success else "skipped" if outcome == "skipped" else "failed"
+            "success"
+            if success
+            else outcome if outcome in ("skipped", "partial") else "failed"
         ),
         predictions=(
             [diagnostic(p) for p in getattr(service, "output", [])] if validate else raw
         ),
         requests=events,
+        evidence_checked=validate,
+        summary_issues=getattr(service, "issues", None),
         rejections=ctx.get("rejections", []),
+        rejection_details=ctx.get("rejection_details", []),
         total_ms=total,
         retrieval_ms=getattr(service, "retrieval_ms", None),
         validation_ms=validation_ms,
@@ -318,7 +380,19 @@ async def review(
         **timing,
     )
     if not success:
+        result["findings_available"] = (
+            bool(result["predictions"]) and outcome == "partial"
+        )
         result["error"] = next(
-            (e["error"] for e in events if e.get("error")), "pipeline_" + outcome
+            (e["error"] for e in reversed(events) if e.get("error")),
+            ctx.get("inline_error", "pipeline_" + outcome),
         )
     return result
+
+
+def worker_case(*args: Any) -> list[dict]:
+    import asyncio
+
+    from evaluation.benchmark.__main__ import run_case
+
+    return asyncio.run(run_case(*args))

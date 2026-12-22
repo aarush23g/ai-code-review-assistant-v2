@@ -117,7 +117,7 @@ def workflow(client, monkeypatch, tmp_path):
         if path.endswith("/files"):
             return httpx.Response(200, json=files)
         config = path.endswith("/.aireview.yml")
-        assert request.url.params["ref"] == ("base" if config else "head")
+        assert request.url.params["ref"] == ("base" if config else PR["head"]["sha"])
         content = "min_inline_severity: high" if config else SOURCE
         return httpx.Response(
             200,
@@ -304,3 +304,139 @@ async def test_worker_recovery(workflow, monkeypatch):
         and report["comments"][0]["finding"]["evidence"] == SOURCE.splitlines()[1]
     )
     assert workflow.service.metrics_store.get_summary()["total_runs"] == 1
+
+
+@pytest.mark.asyncio
+async def test_queued_sha_and_publication(workflow, monkeypatch):
+    from app.api.routes.operations import overview
+    from app.storage.jobs import Queue
+    from app.worker import once
+
+    s = get_settings()
+    monkeypatch.setattr(s, "durable_queue", True)
+    monkeypatch.setattr(s, "publish_reviews", True)
+    q = Queue(s.storage)
+
+    def submit(sha, action="synchronize"):
+        raw = json.dumps(
+            dict(
+                action=action,
+                repository={"full_name": "org/demo"},
+                installation={"id": 42},
+                pull_request=dict(number=7, head=dict(sha=sha)),
+            )
+        ).encode()
+        return send(workflow.api, raw=raw).headers["x-job-id"]
+
+    key = submit("1" * 40)
+    assert await once(q)
+    assert q.status(key, "org/demo")["state"] == "stale" and not workflow.prompts
+    sha = "2" * 40
+    monkeypatch.setitem(PR["head"], "sha", sha)
+    key = submit(sha)
+    assert await once(q)
+    assert q.status(key, "org/demo")["state"] == "completed"
+    assert workflow.writes[1][1]["commit_id"] == sha
+    assert overview(q.db, "org/demo")["reviews"][0]["head_sha"] == sha
+    submit(sha, "reopened")
+    assert await once(q)
+    assert len(workflow.writes) == 2
+
+
+@pytest.mark.asyncio
+async def test_uncertain_after_mock_write(workflow, monkeypatch):
+    from app.storage.jobs import Queue
+    from app.worker import once
+
+    s = get_settings()
+    monkeypatch.setattr(s, "durable_queue", True)
+    monkeypatch.setattr(s, "publish_reviews", True)
+    original = workflow.service.github_client.create_pull_request_review_comment
+
+    async def interrupted(**kwargs):
+        await original(**kwargs)
+        raise httpx.ReadTimeout("private")
+
+    monkeypatch.setattr(
+        workflow.service.github_client,
+        "create_pull_request_review_comment",
+        interrupted,
+    )
+    q = Queue(s.storage)
+    key = send(workflow.api).headers["x-job-id"]
+    assert await once(q)
+    assert q.status(key, "org/demo")["state"] == "uncertain"
+    assert not await once(q) and len(workflow.writes) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "code",
+    [
+        "provider_authentication",
+        "provider_connection",
+        "provider_rate_limit",
+        "timeout",
+    ],
+)
+async def test_generation_never_replayed(workflow, monkeypatch, code):
+    from app.ai.providers import AIError
+    from app.storage.jobs import Queue
+    from app.worker import once
+
+    s = get_settings()
+    monkeypatch.setattr(s, "durable_queue", True)
+    call = AsyncMock(side_effect=AIError(code))
+    monkeypatch.setattr(workflow.service, "generate_pr_summary_review", call)
+    q = Queue(s.storage)
+    key = send(workflow.api).headers["x-job-id"]
+    assert await once(q)
+    status = q.status(key, "org/demo")
+    assert status["state"] == "failed" and status["error"] == code
+    assert not await once(q) and call.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_rate_delay(workflow, monkeypatch):
+    import time
+
+    from app.storage.jobs import Queue
+    from app.worker import once
+
+    s = get_settings()
+    monkeypatch.setattr(s, "durable_queue", True)
+    error = httpx.HTTPStatusError(
+        "private",
+        request=httpx.Request("GET", "https://example.invalid"),
+        response=httpx.Response(429, headers={"Retry-After": "90"}),
+    )
+    monkeypatch.setattr(
+        workflow.service.github_client, "get_pull_request", AsyncMock(side_effect=error)
+    )
+    q = Queue(s.storage)
+    key = send(workflow.api).headers["x-job-id"]
+    assert await once(q)
+    with q.db.transaction() as db:
+        row = db.execute("SELECT * FROM jobs WHERE id=?", (key,)).fetchone()
+    assert row["state"] == "retry" and row["due"] > time.time() + 80
+    assert row["error"] == "github_rate_limit"
+
+
+@pytest.mark.asyncio
+async def test_preview_failure_preserves_metrics(workflow, monkeypatch):
+    from app.storage.jobs import Queue
+    from app.worker import once
+
+    s = get_settings()
+    monkeypatch.setattr(s, "durable_queue", True)
+
+    def fail(*args):
+        raise OSError("private")
+
+    monkeypatch.setattr(webhook, "save_preview", fail)
+    key = send(workflow.api).headers["x-job-id"]
+    q = Queue(s.storage)
+    assert await once(q)
+    assert q.status(key, "org/demo")["error"] == "preview_failed"
+    assert workflow.service.metrics_store.get_summary()["total_runs"] == 1
+    assert len(workflow.prompts) == 2

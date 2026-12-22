@@ -52,7 +52,35 @@ Events retain reported usage and price on validation failures. Estimated tokens 
 
 The manual line 4 versus function-relative line 3 discrepancy cannot be resolved without a file coordinate system. The production prompt separates instructions from the diff and gives one-based RIGHT file coordinates in `changed_lines`. The mapper counts blank source rows and excludes deleted lines from RIGHT numbering. The service intersects file and chunk coordinates and checks supplied evidence at the given line. The regression keeps identical statements on lines 3 and 6, rejects a blank, a mismatched statement and an out-of-range line, and never relocates a finding.
 
-## Future authorized smoke test
+## Account-confirmed NVIDIA Build prototype
+
+Use this configuration only after verifying the account has free prototype access for this model, with no chargeable overage or automatic paid upgrade. The source string is a required account-holder declaration. The runner cannot inspect the account agreement, key type, remaining quota or an invoice. Never copy the declaration to a paid account. A genuine request can consume prototype quota.
+
+```dotenv
+NIM_BASE_URL=https://integrate.api.nvidia.com/v1
+AI_ROUTES=[{"provider":"nim","model":"nvidia/nemotron-3.5-lightning-30b-a3b","context":32768,"min_bytes":0,"enable_thinking":false,"price":{"tier":"nvidia_build_free","currency":"USD","input_per_million":0,"output_per_million":0,"source":"NVIDIA Build prototype - account holder confirmed"}}]
+```
+
+Keep NIM_API_KEY private. Use a single matching route. Both rates must be numeric zero and the exact tier, source, model, provider, endpoint and USD currency must match. Redirects are disabled on the NIM client when a free route is configured. The benchmark validates the endpoint when planning and before inference. Unmarked zero rates remain commercial. Missing pricing never qualifies.
+
+Preview a synthetic case with no transmission.
+
+```powershell
+$p = ".\.venv-review\Scripts\python.exe"
+$runId = "nim-free-" + (Get-Date -Format yyyyMMddHHmmss)
+$smoke = @("--mode","live","--provider","nim","--model","nvidia/nemotron-3.5-lightning-30b-a3b","--dataset","smoke","--limit","1","--max-cost","0","--run-id",$runId)
+& $p -m evaluation.benchmark @smoke --dry-run
+```
+
+Check for `nvidia_build_free`, zero cost ceiling, two requests maximum, thinking disabled and no fallback. Only after separate manual approval of genuine inference, use the same shell and arguments.
+
+```powershell
+& $p -m evaluation.benchmark @smoke --authorize-inference
+```
+
+JSON, Markdown and CSV distinguish the pricing basis. A reported zero expenditure reflects declared account rates. It supplies no commercial price estimate. If usage is missing, recorded cost remains unknown.
+
+## Future authorized commercial smoke test
 
 Supply a private NIM key and add a `price` object to the matching route with verified numeric `input_per_million`, `output_per_million` and `currency` set to `USD`. The example above deliberately omits rates. A missing price blocks live execution. Use one matching route. Preview from the project root.
 
@@ -91,3 +119,9 @@ Both full suites reported 16 warnings each. The targeted NIM suite passed 10 off
 - `test_nim_coordinates` runs the offline webhook pipeline with the installed SDK and a mocked HTTP transport. Both serialized requests carry the setting. No live model quality is measured.
 
 Created `tests/test_nim.py` and this guide. Updated `app/ai/{config,metrics,providers,validation}.py`, `app/review/llm_reviewer.py`, `evaluation/benchmark/{__main__,pipeline,scoring}.py`, `evaluation/evaluate.py`, `tests/test_ai.py`, `.env.example`, `AGENTS.md` and `docs/{AI_ARCHITECTURE,BLOCKERS,DECISIONS,EVALUATION_METHODOLOGY,LLM_PROVIDER_GUIDE}.md`.
+
+## Zero-budget maintenance verification
+
+Against the prior 97 offline and 103 service-enabled tests, the updated suites passed 116 and 122 respectively, with 16 warnings each. The focused benchmark and NIM suite passed 41 cases, including 19 new tests in tests/test_build_budget.py. Black and mypy passed on 90 files, Ruff passed and uv reported 160 compatible packages. Isolated Uvicorn startup, health, OpenAPI and unsigned webhook rejection passed. The PowerShell dry run confirmed a zero ceiling, two requests maximum, thinking disabled and fallback off. Genuine inference remains unverified and was never attempted during maintenance.
+
+Modified app/ai/config.py, app/ai/providers.py, app/core/config.py, evaluation/benchmark/__main__.py, evaluation/benchmark/report.py, .env.example, AGENTS.md, this guide, EVALUATION_METHODOLOGY.md, DECISIONS.md and BLOCKERS.md. Added tests/test_build_budget.py.

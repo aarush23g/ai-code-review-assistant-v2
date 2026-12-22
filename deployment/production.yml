@@ -1,0 +1,12 @@
+x-key: &key
+  - type: bind
+    source: ${APP_KEY_FILE:?Set APP_KEY_FILE}
+    target: /run/secrets/app-key
+    read_only: true
+    bind:
+      create_host_path: false
+services:
+  app:
+    volumes: *key
+  worker:
+    volumes: *key

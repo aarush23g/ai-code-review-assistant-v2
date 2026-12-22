@@ -1,6 +1,8 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.ai.config import Category
 
 
 class ReviewableFile(BaseModel):
@@ -30,31 +32,50 @@ class ReviewChunk(BaseModel):
     raw_url: str | None = None
 
 
+# Provider output bounds. Reject oversized values rather than clipping them.
+OutputText = Annotated[str, Field(max_length=32768)]
+MAX_ITEMS = 1024
+
+
 class TopIssue(BaseModel):
-    severity: str
-    title: str
-    explanation: str
-    filename: str | None = None
+    severity: OutputText
+    title: OutputText
+    explanation: OutputText
+    filename: OutputText | None = None
     confidence: float
 
 
 class PRSummaryReview(BaseModel):
-    summary: str
-    top_issues: list[TopIssue]
-    risky_files: list[str]
-    suggested_tests: list[str]
+    summary: OutputText
+    top_issues: list[TopIssue] = Field(max_length=MAX_ITEMS)
+    risky_files: list[OutputText] = Field(max_length=MAX_ITEMS)
+    suggested_tests: list[OutputText] = Field(max_length=MAX_ITEMS)
 
 
 class InlineReviewFinding(BaseModel):
-    category: str = "correctness"
-    evidence: str | None = None
-    suggested_improvement: str = ""
-    severity: str
-    title: str
-    explanation: str
-    filename: str
+    category: OutputText = "correctness"
+    evidence: OutputText | None = None
+    suggested_improvement: OutputText = ""
+    severity: OutputText
+    title: OutputText
+    explanation: OutputText
+    filename: OutputText
     line: int = Field(strict=True)
     confidence: float
+
+
+class ContractFinding(InlineReviewFinding):
+    """Canonical provider contract for the opt-in compact inline prompt."""
+
+    model_config = ConfigDict(extra="forbid")
+    category: Category
+    severity: Literal["low", "medium", "high"]
+    explanation: str = Field(..., max_length=32768, pattern=r"\S")
+    evidence: str = Field(..., max_length=32768, pattern=r"\S")
+    suggested_improvement: str = Field(..., max_length=32768, pattern=r"\S")
+    title: str = Field(..., max_length=32768, pattern=r"\S")
+    confidence: float = Field(ge=0, le=1)
+    line: int = Field(strict=True, ge=1)
 
 
 class ReviewFinding(InlineReviewFinding):
@@ -76,7 +97,7 @@ class InlineReviewResult(BaseModel):
 
 
 class ReviewExecutionResult(BaseModel):
-    status: str
+    status: Literal["completed", "partial", "failed", "skipped"]
     reason: str
     strategy: str
     review: dict | None = None

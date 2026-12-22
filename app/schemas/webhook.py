@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class PullRequestBranch(BaseModel):
+    sha: str | None = Field(default=None, pattern=r"^[a-fA-F0-9]{40}$")
     ref: str | None = None
 
 
@@ -12,6 +13,7 @@ class PullRequestUser(BaseModel):
 
 
 class PullRequestInfo(BaseModel):
+    draft: bool = False
     number: int = Field(gt=0)
     title: str | None = None
     body: str | None = None

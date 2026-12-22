@@ -41,3 +41,27 @@ Use frozen in-memory PR data, a single-process benchmark CLI and SQL queue fixtu
 ## Post-Phase 4 maintenance | NIM compatibility
 
 Use an explicit tri-state route option as the operator's declaration of model support. Avoid model-name heuristics and arbitrary provider payloads. Preserve default cache keys and separate configured variants. Normalize empty choices so reported usage reaches accounting before rejection. Record finish metadata and numeric reasoning counts in existing JSON, with no schema migration. Keep source coordinates and prompts unchanged after verifying RIGHT-side evidence. See [tests and scope](NVIDIA_NIM_COMPATIBILITY.md).
+
+## Maintenance | NVIDIA Build zero-budget evaluation
+
+Accept only the specified prototype model and exact HTTPS endpoint with explicit zero USD rates and the fixed account-holder provenance string. The default pricing tier is commercial. Reject redirects for the prototype client. Keep all genuine calls behind explicit authorization and preserve the paid budget checks. Retain only the fixed free source in the plan, keeping arbitrary commercial source text out of exports. See NVIDIA_NIM_COMPATIBILITY.md.
+
+## Maintenance | Live review diagnostics
+
+Use exact file and chunk coordinates for acceptance. Other evidence matches provide diagnostic counts and hints only. Retain opaque IDs and classifications alongside existing rejection codes. Use advisory unit warnings and versioned prompt instructions for semantic consistency. Do not infer free-tier eligibility from zero rates. See [live review diagnostics](LIVE_REVIEW_DIAGNOSTICS.md).
+
+## Maintenance | Structured output
+
+Keep stable public error codes and add safe validation details to request telemetry. Use the local Pydantic schema as guidance in quality-2.2 before budgeting. Preserve the two older rendered prompts. Reject ambiguous JSON and invalid-only findings. Keep compatibility for ignored extras and partial sets with individual rejection diagnostics. Avoid additional corrective inference because it would expand the authorized request and cost envelope. See [structured output diagnostics](STRUCTURED_OUTPUT_DIAGNOSTICS.md).
+
+## Maintenance | Experiment 3
+
+Use opt-in quality-2.3 to keep earlier request formats reproducible. Require all nine fields in a compact example validated by the same provider-independent model as the response. Reject ambiguous properties without translating aliases. Preserve the validated summary and safe findings with an explicit partial warning. Partial is a terminal queue state. Suppress both publication paths and discard pending cache writes. Keep source-bearing content only in the existing opt-in local preview. See [inline diagnostics](INLINE_CONTRACT_DIAGNOSTICS.md).
+
+## Phase 4 Part A
+
+Use the existing runner and reviewer. Keep the historical corpus offline and binary. Pair raw and numbered quality-2.3 with one seed and model. Process isolation protects scoped overrides. Retain only sanitized prediction metadata after matching. Report unsupported results as unavailable. See [Part A](PART_A_REPORT.md).
+
+## Part B production maintenance
+
+Reuse the existing SQL queue with additive schema version 5. Fence attempts by owner, number and expiry. Prefer uncertain terminal status to an automatic repeat of generation or publication. Reserve each reviewed head before external publication and preserve ambiguous outcomes. Keep the single fleet heartbeat distinct from per-job ownership. Use health-only mode for isolated Compose tests. Reconcile benchmark segments offline into a new directory with unknown totals when any attempt is uncertain. Keep load and backup drills opt-in and separate from routine CI. See PART_B_REPORT.md for tradeoffs.

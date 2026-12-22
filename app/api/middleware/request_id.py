@@ -17,6 +17,7 @@ from app.storage.redis_client import connection
 logger = logging.getLogger(__name__)
 lock = Lock()
 counts: Counter[int] = Counter()
+timings: Counter[str] = Counter()
 clients: Counter[str] = Counter()
 minute = 0
 
@@ -72,6 +73,7 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
             response.headers["X-Request-ID"] = request_id
             with lock:
                 counts[response.status_code] += 1
+                timings["ms"] += round(1000 * (time.monotonic() - start))
             logger.info(
                 "request",
                 extra=dict(

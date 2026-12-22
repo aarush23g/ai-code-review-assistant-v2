@@ -22,3 +22,7 @@ Invoke-RestMethod "$base/repos/org/demo/reviews" -Headers $headers
 ~~~
 
 Set REVIEW_ACCESS_TOKEN in the client shell through private provisioning. The server stores digests in ACCESS_GRANTS. Replace org/demo with the granted repository. For a non-writing example of the full feedback transaction see tests/test_access.py using an isolated temporary store. There is no public benchmark-execution endpoint.
+
+## Partial reviews
+
+A webhook acknowledgment still means accepted for processing. After completion, repository-scoped review history may show status partial, reason and a warning. Job status partial is terminal, with no automatic job retry. The authenticated history endpoint does not expose source text or the provider output. The validated summary and safe comments are available in the configured local preview. Partial results cannot publish. See [inline contract diagnostics](INLINE_CONTRACT_DIAGNOSTICS.md).

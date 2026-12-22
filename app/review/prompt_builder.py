@@ -1,9 +1,53 @@
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from typing import Any
 
-PROMPT_VERSION = "quality-2.0"
+from app.ai.budget import SEPARATOR
+from app.review.numbered import ROW_RULES, number_chunk
+from app.schemas.review import (
+    MAX_ITEMS,
+    ContractFinding,
+    InlineReviewResult,
+    PRSummaryReview,
+)
+
+LEGACY_PROMPT_VERSION = "quality-2.0"
+PREVIOUS_PROMPT_VERSION = "quality-2.1"
+PROMPT_VERSION = "quality-2.2"
+COMPACT_VERSION = "quality-2.3"
+
+
+@lru_cache(maxsize=1)
+def inline_contract() -> str:
+    example = ContractFinding(
+        filename="stats.py",
+        line=12,
+        evidence="    return total / count",
+        severity="high",
+        category="correctness",
+        title="Zero denominator",
+        explanation="An empty input gives count zero and division raises an error.",
+        suggested_improvement="Handle zero count before division.",
+        confidence=0.92,
+    )
+    fields = ", ".join(ContractFinding.model_fields)
+    return (
+        f"Return one JSON object with a findings array. Every item requires exactly these keys: {fields}. "
+        "No optional fields, aliases, nulls or extra properties. Use a positive integer line, numeric confidence from 0 to 1, "
+        "and severity low, medium or high. Use non-empty strings for all other fields. "
+        "Explain cause and impact in explanation. Give a concrete multiword fix in suggested_improvement. "
+        "Copy filename and evidence from the input. Use the file-global RIGHT line. "
+        'If no supported finding exists, return {"findings":[]}. No prose or Markdown. '
+        "Synthetic example only, never use its values as evidence: "
+        + json.dumps({"findings": [example.model_dump()]}, separators=(",", ":"))
+    )
+
+
+STRUCTURE = """Return one JSON object conforming to output_schema. Never return the schema itself. Use every required key, no extra keys, numeric confidence in [0,1], lowercase severity low, medium or high. Use [] for empty lists. Suggested tests and risky files are arrays of strings, never objects. Each inline finding needs a listed category, exact evidence, positive integer line and concrete suggested_improvement. Do not add prose or Markdown."""
+CONSISTENCY = """For changed thresholds trace the old and new branches just below, at equality and just above the boundary using the smallest meaningful step. Compare actual and intended outcomes, including who pays more or less. Check the direction of impact against the changed branch. Give concrete inputs and expected results for regression tests, including unaffected neighbors. Reconcile tests with findings before returning JSON. Preserve source terms and units. Never infer a currency. State uncertainty when the intended rule is unsupported."""
+INLINE_EVIDENCE = """Pair each added patch row (+) in order with the corresponding RIGHT file number in changed_lines, counting blank additions. Never count prompt lines or restart at a chunk or hunk. Copy evidence from that exact nonblank row, dropping only the first diff marker. Keep indentation, internal whitespace and operators. No fences, line labels, removed lines, paraphrases or context. Omit uncertain findings."""
 LANGUAGE_RULES = {
     "Python": "Check None handling, iteration and exceptions.",
     "JavaScript": "Check coercion, promises and event ordering.",
@@ -13,17 +57,43 @@ LANGUAGE_RULES = {
 
 
 def instructions(
-    template: str, languages: set[str], categories: list[str], extra: str
+    template: str,
+    languages: set[str],
+    categories: list[str],
+    extra: str,
+    version: str = PROMPT_VERSION,
+    *,
+    numbered: bool = False,
 ) -> str:
     hints = [
         f"{lang}: {LANGUAGE_RULES[lang]}"
         for lang in sorted(languages)
         if lang in LANGUAGE_RULES
     ]
+    base = template
+    if numbered and template == INLINE_FINDINGS_SYSTEM_PROMPT:
+        base = template.replace(LINE_RULE, "")
     return "\n".join(
         [
-            template,
-            PROMPT_VERSION,
+            base,
+            version,
+            *(
+                [CONSISTENCY]
+                if version in (PREVIOUS_PROMPT_VERSION, PROMPT_VERSION, COMPACT_VERSION)
+                else []
+            ),
+            *(
+                [inline_contract()]
+                if version == COMPACT_VERSION
+                and template == INLINE_FINDINGS_SYSTEM_PROMPT
+                else [STRUCTURE] if version in (PROMPT_VERSION, COMPACT_VERSION) else []
+            ),
+            *(
+                [ROW_RULES if numbered else INLINE_EVIDENCE]
+                if version in (PREVIOUS_PROMPT_VERSION, PROMPT_VERSION, COMPACT_VERSION)
+                and template == INLINE_FINDINGS_SYSTEM_PROMPT
+                else []
+            ),
             *hints,
             "Only report these categories: " + ", ".join(categories),
             extra,
@@ -55,6 +125,8 @@ Rules:
 """
 
 
+LINE_RULE = "- Use only RIGHT line numbers in changed_lines when present, otherwise derive them from the hunk."
+
 INLINE_FINDINGS_SYSTEM_PROMPT = f"""You are a senior software engineer extracting high-confidence inline review findings from a changed code patch.
 
 Rules:
@@ -63,7 +135,7 @@ Rules:
 - Do not report style-only issues.
 - Do not invent filenames or line numbers.
 - Use the provided filename.
-- Use only RIGHT line numbers in changed_lines when present, otherwise derive them from the hunk.
+{LINE_RULE}
 - If no strong issue exists, return an empty findings list.
 - Return valid JSON only.
 """
@@ -183,3 +255,48 @@ Return JSON only. No markdown fences. No prose outside JSON.
 """
 
     return f"{instructions}\n\nINPUT:\n{json.dumps(prompt_payload, indent=2)}"
+
+
+@lru_cache(maxsize=2)
+def output_schema(inline: bool) -> dict[str, Any]:
+    """Derive the new prompt contract from the same types used for parsing."""
+    schema = (
+        InlineReviewResult.model_json_schema()
+        if inline
+        else PRSummaryReview.model_json_schema()
+    )
+    for model in [schema, *schema.get("$defs", {}).values()]:
+        model.pop("title", None)
+        fields = model["properties"]
+        for field in fields.values():
+            field.pop("title", None)
+        if "severity" in fields:
+            fields["severity"]["enum"] = ["low", "medium", "high"]
+            fields["confidence"].update(minimum=0, maximum=1)
+        if "line" in fields:
+            fields["line"]["minimum"] = 1
+            fields["evidence"] = {**fields["evidence"]["anyOf"][0], "minLength": 1}
+            for name in ("category", "suggested_improvement"):
+                fields[name].pop("default", None)
+            model["required"].extend(["category", "suggested_improvement", "evidence"])
+    if inline:
+        schema["properties"]["findings"]["maxItems"] = MAX_ITEMS
+    return schema
+
+
+def structured_input(
+    user: str, inline: bool, version: str = PROMPT_VERSION, *, numbered: bool = False
+) -> str:
+    prefix, sep, body = user.partition(SEPARATOR)
+    if not sep:
+        return user
+    payload = json.loads(body)
+    if "output_schema" not in payload:
+        return user
+    if inline and version == COMPACT_VERSION:
+        del payload["output_schema"]
+        if numbered:
+            payload["review_chunk"] = number_chunk(payload["review_chunk"])
+    else:
+        payload["output_schema"] = output_schema(inline)
+    return prefix + sep + json.dumps(payload)

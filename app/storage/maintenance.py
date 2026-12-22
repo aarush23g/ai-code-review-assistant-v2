@@ -18,8 +18,11 @@ def retain(db: Database, days: int) -> None:
     cutoff = time() - days * 86400
     with db.transaction(True) as session:
         session.execute(
-            "DELETE FROM jobs WHERE updated<? AND state IN ('failed','denied','completed','skipped')",
+            "DELETE FROM jobs WHERE updated<? AND state IN ('failed','denied','completed','partial','skipped','stale')",
             (cutoff,),
+        )
+        session.execute(
+            "DELETE FROM job_events WHERE NOT EXISTS (SELECT 1 FROM jobs WHERE jobs.id=job_events.job_id)"
         )
         session.execute(
             "UPDATE finding_feedback SET actor=NULL,explanation=NULL WHERE created_at<? AND (actor IS NOT NULL OR explanation IS NOT NULL)",

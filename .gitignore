@@ -58,40 +58,25 @@ deployment/wheels/*.whl
 
 evaluation/artifacts/
 
-# Virtual environments
-.venv/
-.venv-review/
-venv/
 env/
-
-# Python and testing caches
-.pytest_cache/
-__pycache__/
-.mypy_cache/
-.ruff_cache/
-*.pyc
-
-# Downloaded dependency wheels
 *.whl
-
-# Local databases
 *.sqlite
-*.sqlite3
-*.sqlite3-wal
-*.sqlite3-shm
+*.sqlite3-*
+*.sqlite-*
 *.db
-
-# Environment and credentials
-.env
-.env.*
+*.db-*
+*.dump
+*.pgdump
+*.sql.gz
+*.p12
+*.pfx
+*.env
 !.env.example
-*.pem
-*.key
-
-# Local snapshots and backups
+!deployment/production.env.example
 snapshots/
 backups/
 backup/
-
-# Logs
-*.log
+review_previews/
+CodeSaverManualDiagnosis.zip
+/offline.xml
+/services.xml

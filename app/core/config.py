@@ -1,10 +1,10 @@
 from functools import lru_cache
 from typing import Literal, get_args
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.ai.config import Category, Route
+from app.ai.config import BUILD_ENDPOINT, Category, Route
 
 
 class Grant(BaseModel):
@@ -34,10 +34,13 @@ class Settings(BaseSettings):
     openai_base_url: str | None = None
     openai_model: str = "gpt-4.1-mini"
     nim_api_key: str = ""
-    nim_base_url: str = "https://integrate.api.nvidia.com/v1"
+    nim_base_url: str = BUILD_ENDPOINT
     anthropic_api_key: str = ""
     ollama_url: str = ""
     ai_routes: list[Route] = []
+    ai_prompt_version: (
+        Literal["quality-2.0", "quality-2.1", "quality-2.2", "quality-2.3"] | None
+    ) = None
     ai_manual_model: str | None = None
     ai_fallback: bool = False
     ai_timeout_seconds: float = Field(default=45, gt=0)
@@ -58,6 +61,8 @@ class Settings(BaseSettings):
 
     retention_days: int = Field(default=0, ge=0)
     requests_per_minute: int = Field(default=0, ge=0)
+    webhook_enabled: bool = True
+    webhook_max_bytes: int = Field(default=2_000_000, gt=0, le=25_000_000)
     durable_queue: bool = False
     job_attempts: int = Field(default=3, ge=1, le=3)
     job_timeout: int = Field(default=300, ge=1, le=3600)
@@ -102,6 +107,12 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
+    @model_validator(mode="after")
+    def validate_endpoints(self) -> "Settings":
+        for route in self.ai_routes:
+            route.check_endpoint(self.nim_base_url)
+        return self
+
     def allows(self, repository: str) -> bool:
         return repository.casefold() in {
             name.casefold() for name in self.allowed_repositories
@@ -116,6 +127,108 @@ class Settings(BaseSettings):
             self.github_app_id != "replace_me"
             and self.github_private_key_path != "replace_me"
         )
+
+    def validate_runtime(self) -> None:
+        """Validate service prerequisites without reading key material."""
+        import math
+        import re
+        from pathlib import Path
+        from time import time
+        from urllib.parse import urlsplit
+
+        if not self.app_env.strip():
+            raise ValueError("Empty APP_ENV")
+        if self.app_env.lower() not in {
+            "development",
+            "dev",
+            "local",
+            "testing",
+            "test",
+            "production",
+            "staging",
+        }:
+            raise ValueError("Unknown APP_ENV")
+        if not self.production and self.app_env.lower() != "staging":
+            return
+        if not self.production:
+            raise ValueError("Use production mode for staging services")
+        if (
+            self.log_level.upper() not in {"INFO", "WARNING", "ERROR", "CRITICAL"}
+            or self.review_output_dir
+            or self.use_mock_llm
+        ):
+            raise ValueError("Unsafe production diagnostics or mock configuration")
+        database = urlsplit(self.storage)
+        redis = urlsplit(self.redis_url)
+        if (
+            not database.hostname
+            or not database.path.strip("/")
+            or redis.scheme not in {"redis", "rediss"}
+            or not redis.hostname
+            or not (database.port or 5432)
+            or not (redis.port or 6379)
+        ):
+            raise ValueError("Configure PostgreSQL and Redis")
+        if (
+            not math.isfinite(self.ai_timeout_seconds)
+            or self.ai_timeout_seconds >= self.job_timeout
+            or not 0 <= self.min_inline_comment_confidence <= 1
+        ):
+            raise ValueError("Invalid worker or review limits")
+        if self.ai_cache_entries and not self.shared_cache:
+            raise ValueError("Production cache requires Redis")
+        if not self.webhook_enabled:
+            if self.publish_reviews:
+                raise ValueError("Publishing requires enabled ingress")
+            return
+        if not self.allowed_repositories or any(
+            not re.fullmatch(r"[\w-]+/[\w.-]+", r) or r.split("/")[1] in (".", "..")
+            for r in self.allowed_repositories
+        ):
+            raise ValueError("Explicit repository allowlist required")
+        if (
+            not self.access_grants
+            or len({g.digest for g in self.access_grants}) != len(self.access_grants)
+            or any(
+                not g.repositories or not all(self.allows(r) for r in g.repositories)
+                for g in self.access_grants
+            )
+            or not any(g.expires > time() for g in self.access_grants)
+        ):
+            raise ValueError("Check active scoped grants")
+        if (
+            len(self.github_webhook_secret.strip()) < 32
+            or not self.github_app_id.isdecimal()
+            or int(self.github_app_id) < 1
+            or not Path(self.github_private_key_path).is_file()
+            or not Path(self.github_private_key_path).stat().st_size
+        ):
+            raise ValueError("Check GitHub App ID, key mount and webhook secret")
+        keys = {
+            "nim": self.nim_api_key,
+            "openai": self.openai_api_key,
+            "anthropic": self.anthropic_api_key,
+            "ollama": self.ollama_url,
+        }
+        for name in [r.provider for r in self.ai_routes] or ["openai"]:
+            if keys.get(name, "").strip() in ("", "replace_me"):
+                raise ValueError("Provider configuration unavailable")
+            endpoint = {
+                "openai": self.openai_base_url or "https://api.openai.com",
+                "nim": self.nim_base_url,
+                "ollama": self.ollama_url,
+            }.get(name)
+            if endpoint:
+                url = urlsplit(endpoint)
+                if (
+                    not url.hostname
+                    or url.username
+                    or url.scheme
+                    not in (("http", "https") if name == "ollama" else ("https",))
+                ):
+                    raise ValueError("Invalid provider endpoint")
+            elif name == "nim":
+                raise ValueError("Invalid NIM endpoint")
 
 
 @lru_cache

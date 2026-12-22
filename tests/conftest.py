@@ -1,4 +1,5 @@
 import os
+import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -7,6 +8,22 @@ from fastapi.testclient import TestClient
 
 from app.core.config import Settings, get_settings
 
+# Tests opt into features explicitly. Keep the disposable runner URLs separate.
+Settings.model_config["env_file"] = None
+for name in (*Settings.model_fields, "CODESAVER_NUMBERED_DIFF"):
+    os.environ.pop(name.upper(), None)
+
+
+def local_only(event: str, args: tuple) -> None:
+    if (
+        event == "socket.connect"
+        and isinstance(args[1], tuple)
+        and args[1][0] not in {"localhost", "127.0.0.1", "::1"}
+    ):
+        raise PermissionError("Regression tests allow loopback only")
+
+
+sys.addaudithook(local_only)
 # Cache an isolated configuration before the application imports its settings.
 with (
     patch.dict(os.environ, {}, clear=True),
@@ -42,3 +59,13 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "ai_latency_ms", None)
     with TestClient(app) as api:
         yield api
+
+
+@pytest.fixture(autouse=True)
+def isolated_runtime(monkeypatch, tmp_path):
+    settings = get_settings()
+    monkeypatch.setattr(
+        settings, "review_metrics_db_path", str(tmp_path / "isolated.db")
+    )
+    monkeypatch.setattr(settings, "publish_reviews", False)
+    monkeypatch.delenv("CODESAVER_NUMBERED_DIFF", raising=False)

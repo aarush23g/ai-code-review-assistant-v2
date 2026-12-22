@@ -21,6 +21,7 @@ def added_rows(patch: str) -> dict[int, int]:
     old_left = new_left = target = 0
     started = False
     for index, row in enumerate(patch.split("\n")):
+        row = row.removesuffix("\r")
         match = HUNK_HEADER_RE.match(row)
         if match:
             if old_left or new_left:

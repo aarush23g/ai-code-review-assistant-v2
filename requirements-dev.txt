@@ -10,3 +10,4 @@ jupyter==1.1.1
 streamlit==1.38.0
 seaborn==0.13.2
 types-PyYAML==6.0.12.20240917
+pandas==2.3.3

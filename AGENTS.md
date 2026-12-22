@@ -431,3 +431,203 @@ Local correction verified. See docs/NVIDIA_NIM_COMPATIBILITY.md for the file rec
 - [x] Verify benchmark configuration, resume and cost gates (test_nim_benchmark)
 - [x] Verify source-line evidence without relocation (test_nim_coordinates)
 - [x] Verify regression, startup, tooling and documentation (NVIDIA_NIM_COMPATIBILITY.md, 97 offline and 103 service tests)
+
+## Maintenance checklist | NVIDIA Build zero-budget evaluation
+
+- [x] Validate explicit pricing declaration and endpoint (test_build_provenance, test_route_scope, test_build_endpoint, test_build_redirect)
+- [x] Verify authorization, mixed routes and paid budgets (test_zero_guard, test_commercial_budget)
+- [x] Verify dry run, reasoning, accounting and reports (test_build_zero_budget)
+- [x] Complete local regression and startup checks (NVIDIA_NIM_COMPATIBILITY.md, 116 offline and 122 with services)
+
+No genuine inference authorized or performed. Phase 4 remains at 23/38. No new phase authorized.
+
+## Maintenance checklist | Live review diagnostics
+
+- [x] Inspect the original preview and SQL record, verify unchanged hash (LIVE_REVIEW_DIAGNOSTICS.md)
+- [x] Check exact evidence, diagnostic privacy and preview behavior (test_hunks_and_evidence, test_diagnostic_preview)
+- [x] Preserve prior prompts and verify new consistency instructions (test_prompt_versions_and_boundaries)
+- [x] Verify both pricing tiers and complete local regression (122 offline and 128 service tests, LIVE_REVIEW_DIAGNOSTICS.md)
+
+Owner live recheck pending. No historical candidate reconstruction or live accuracy claim. Phase 4 stays at 23/38. No subsequent phase authorized.
+
+## Maintenance checklist | Structured output diagnostics
+
+- [x] Verify both preview checksums and corresponding read-only SQLite telemetry (STRUCTURED_OUTPUT_DIAGNOSTICS.md)
+- [x] Distinguish decoding, schema, semantic and provider failures without persisting private inputs (test_structured_output.py, test_failed_summary_diagnostics)
+- [x] Verify versioned structured prompts and serialized NIM summary and inline requests (test_prompt_contract, test_nim_coordinates)
+- [x] Verify local startup, dependencies and regression (154 offline and 160 service tests, STRUCTURED_OUTPUT_DIAGNOSTICS.md)
+
+Historical response unavailable. Fresh live validation reserved for the owner. No new phase authorized. Phase 4 remains at 23/38.
+
+## Maintenance checklist | Inline contract and partial reviews
+
+- [x] Confirm Experiment 3 and preserve three previews and read-only SQL records (INLINE_CONTRACT_DIAGNOSTICS.md)
+- [x] Verify compact contract, individual bounded diagnostics and cache isolation (test_inline_contract.py)
+- [x] Verify retained summary, safe earlier findings and publication suppression (test_partial_preview)
+- [x] Verify terminal jobs, storage, dashboard and partial scoring (test_partial_is_terminal, test_partial_storage, test_dashboard, test_partial_benchmark)
+- [x] Verify local regression, tooling and startup (179 offline and 186 service tests, INLINE_CONTRACT_DIAGNOSTICS.md)
+
+Owner-controlled live verification remains pending. Phase 4 stays at 23/38. No subsequent phase authorized.
+
+## PART A — EVALUATION MATURITY
+
+Phase 4 supplement. See docs/PART_A_REPORT.md for mapping and evidence.
+
+- [x] A01. Existing architecture audit.
+- [x] A02. Regression baseline verification.
+- [x] A03. Recovery snapshot.
+- [x] A04. Historical artifact checksums.
+- [x] A05. Dataset schema validation.
+- [x] A06. Dataset integrity audit.
+- [x] A07. Duplicate and leakage detection.
+- [x] A08. Dataset manifest.
+- [x] A09. Ground-truth quality assessment.
+- [x] A10. Production and benchmark configuration parity.
+- [x] A11. Numbered-diff propagation.
+- [x] A12. Structured prediction handling.
+- [x] A13. Failed and partial prediction accounting.
+- [x] A14. Case-level classification metrics.
+- [x] A15. Defect-level matching where supported.
+- [x] A16. Localization metrics.
+- [x] A17. Evidence metrics.
+- [x] A18. Structured output metrics.
+- [x] A19. Reliability metrics.
+- [x] A20. Latency metrics.
+- [x] A21. Token and cost metrics.
+- [x] A22. Statistical uncertainty.
+- [x] A23. Confidence calibration where supported.
+- [x] A24. Reproducible benchmark execution.
+- [x] A25. Checkpoint and resume verification.
+- [x] A26. Configuration fingerprinting.
+- [x] A27. Budget and authorization safeguards.
+- [x] A28. Baseline configuration.
+- [x] A29. Improved configuration.
+- [x] A30. Paired comparison reporting.
+- [x] A31. Automated failure analysis.
+- [x] A32. Historical experiment analysis.
+- [x] A33. Evaluation dashboard integration.
+- [x] A34. Dashboard empty and populated state testing.
+- [x] A35. JSON report generation.
+- [x] A36. CSV report generation.
+- [x] A37. Markdown report generation.
+- [x] A38. Evaluation regression tests.
+- [x] A39. Full offline regression verification.
+- [x] A40. PostgreSQL and Redis regression verification.
+- [x] A41. Formatting and linting.
+- [x] A42. Static type checking.
+- [x] A43. Dependency compatibility.
+- [x] A44. Application startup and readiness.
+- [x] A45. Dashboard startup.
+- [x] A46. Complete offline benchmark execution.
+- [x] A47. Live benchmark dry-run verification.
+- [x] A48. Documentation completion.
+- [x] A49. Historical integrity re-verification.
+- [x] A50. Final Part A report.
+
+### PART A — MANUAL AND EXTERNAL VERIFICATION
+
+- [EXTERNAL] M01. Dataset audit approval.
+- [EXTERNAL] M02. Live benchmark inference budget approval.
+- [EXTERNAL] M03. Genuine improved-configuration benchmark.
+- [EXTERNAL] M04. Genuine baseline comparison where authorized.
+- [EXTERNAL] M05. Independent evaluation result validation.
+- [EXTERNAL] M06. Dashboard visual verification.
+- [EXTERNAL] M07. Final evaluation result approval.
+
+## PART B — PRODUCTION READINESS
+
+Phase 4 supplement. Evidence and mapping in docs/PART_B_REPORT.md.
+
+- [x] B01. Architecture audit.
+- [x] B02. Working-state preservation.
+- [x] B03. Recovery snapshot.
+- [x] B04. Regression baseline.
+- [x] B05. Historical artifact integrity baseline.
+- [x] B06. Test configuration isolation.
+- [x] B07. Production startup validation.
+- [x] B08. Safe development-mode compatibility.
+- [x] B09. GitHub App configuration validation.
+- [x] B10. Installation token lifecycle.
+- [x] B11. Webhook signature handling.
+- [x] B12. Repository authorization.
+- [x] B13. Stale commit protection.
+- [x] B14. Review identity and SHA consistency.
+- [x] B15. Duplicate delivery handling.
+- [x] B16. Publication duplicate prevention.
+- [x] B17. Partial publication safeguards.
+- [x] B18. Publication failure diagnostics.
+- [x] B19. Durable queue persistence.
+- [x] B20. Concurrent job claiming.
+- [x] B21. Worker heartbeat.
+- [x] B22. Lease recovery.
+- [x] B23. Graceful shutdown.
+- [x] B24. Retry classification.
+- [x] B25. Terminal failure handling.
+- [x] B26. Sanitized operational errors.
+- [x] B27. Request and job correlation.
+- [x] B28. Benchmark recovery inspection.
+- [x] B29. Uncertain attempt preservation.
+- [x] B30. Compatible segment reporting.
+- [x] B31. Operational metrics.
+- [x] B32. Queue metrics.
+- [x] B33. Provider metrics.
+- [x] B34. Dashboard operational visibility.
+- [x] B35. Health and readiness verification.
+- [x] B36. Concurrency testing.
+- [x] B37. Duplicate workload testing.
+- [x] B38. Queue accumulation testing.
+- [x] B39. Worker interruption testing.
+- [x] B40. Redis interruption testing.
+- [x] B41. PostgreSQL interruption testing.
+- [x] B42. Performance reporting.
+- [x] B43. Docker build.
+- [x] B44. Container health checks.
+- [x] B45. Service restart behaviour.
+- [x] B46. Persistent storage.
+- [x] B47. Private service networking.
+- [x] B48. HTTPS deployment preparation.
+- [x] B49. Secure configuration templates.
+- [x] B50. PostgreSQL backup.
+- [x] B51. Isolated restoration.
+- [x] B52. Restore integrity verification.
+- [x] B53. GitHub Actions workflow verification.
+- [x] B54. Credential exclusion verification.
+- [x] B55. Full offline regression.
+- [x] B56. Full service-enabled regression.
+- [x] B57. Formatting, linting and typing.
+- [x] B58. Dependency compatibility.
+- [x] B59. Historical artifact integrity comparison.
+- [x] B60. Documentation and final report.
+
+### PART B — MANUAL AND EXTERNAL VERIFICATION
+
+- [EXTERNAL] M01. Independent regression verification.
+- [EXTERNAL] M02. Independent Docker deployment verification.
+- [EXTERNAL] M03. Load-test report review.
+- [EXTERNAL] M04. Operational dashboard visual inspection.
+- [EXTERNAL] M05. Backup and restore verification review.
+- [EXTERNAL] M06. Genuine GitHub publication authorization.
+- [EXTERNAL] M07. Genuine GitHub publication verification.
+- [EXTERNAL] M08. Hosted infrastructure selection.
+- [EXTERNAL] M09. Hosted deployment verification.
+- [EXTERNAL] M10. HTTPS webhook verification.
+- [EXTERNAL] M11. GitHub-hosted CI verification.
+- [EXTERNAL] M12. Final Part B approval.
+
+Part B local implementation verified (60/60). Independent and external verification pending (12). See docs/PART_B_REPORT.md and docs/OPERATIONS.md. Phase 4 stays at 23/38. No subsequent work authorized.
+
+## PART C — FINAL CLOSURE
+
+Authorized final stage. Preserve prior gates. Evidence in docs/PART_C_REPORT.md.
+
+- [x] C1 VERIFIED | Recovery and audit (REPOSITORY_AUDIT.md and 181 archived files)
+- [x] C2 VERIFIED | Release hygiene (RELEASE_CHECKLIST.md and candidate inventory)
+- [x] C3 VERIFIED | Dashboard implementation and tests (test_dashboard.py and 53 focused passes)
+- [x] C4 VERIFIED | README (README.md and link checks)
+- [x] C5 VERIFIED | Architecture and evolution (ARCHITECTURE.md and PROJECT_EVOLUTION.md)
+- [x] C6 VERIFIED | Evidence reconciliation (FINAL_VERIFICATION_REPORT.md and read-only recovery)
+- [x] C7 VERIFIED | Regression and isolated release verification (232 offline, 240 with services, 232 in candidate)
+- [ ] C8 IMPLEMENTED — MANUAL VERIFICATION REQUIRED | Independent dashboard, diagrams and screenshots (RELEASE_CHECKLIST.md)
+- [ ] C9 DEFERRED — EXTERNAL VERIFICATION | Owner approval and live or hosted validation (PART_C_REPORT.md)
+
+Part C local work verified, 7 of 9 checks. Independent manual and external approval remain open. Phase 4 stays at 23/38. No further development stage authorized.
